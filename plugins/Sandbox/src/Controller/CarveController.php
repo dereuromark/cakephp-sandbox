@@ -406,21 +406,22 @@ class CarveController extends SandboxAppController {
 	 */
 	public function mediaEmbed(): void {
 		$defaultCarve = <<<'CARVE'
-		Embed audio/video from 35+ providers with concise inline syntax.
+		Embed audio/video from 35+ providers. A line of its own takes the leaf form `::name[...]`
+		and renders as a block; inside running text, :youtube[dQw4w9WgXcQ] embeds inline.
 
 		Per-provider (bare id or full url):
 
-		:youtube[dQw4w9WgXcQ]
+		::youtube[dQw4w9WgXcQ]{title="Never gonna give you up"}
 
-		:vimeo[https://vimeo.com/channels/staffpicks/99585787]
+		::vimeo[https://vimeo.com/channels/staffpicks/99585787]
 
-		:ted[https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity]
+		::ted[https://www.ted.com/talks/sir_ken_robinson_do_schools_kill_creativity]
 
 		Catchall with auto-detection:
 
-		:media[https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh]
+		::media[https://open.spotify.com/track/4iV5W9uYEdYUVa79Axb7Rh]
 
-		:media[https://sketchfab.com/3d-models/the-great-drawing-room-2QpgjMeXKHq6L8KIBAJjRrFV3jg]
+		::media[https://sketchfab.com/3d-models/the-great-drawing-room-2QpgjMeXKHq6L8KIBAJjRrFV3jg]
 		CARVE;
 		$defaultCarve = preg_replace('/^\t\t/m', '', $defaultCarve) ?? $defaultCarve;
 
@@ -1050,7 +1051,8 @@ CARVE,
 
 							break;
 						case 'heading_level_shift':
-							$extensions[] = Navigation::headingLevelShift(1);
+							// Core render option since carve#6325, no extension.
+							$options['headingShift'] = 1;
 
 							break;
 						case 'mermaid':
@@ -1192,21 +1194,21 @@ CARVE,
 	}
 
 	/**
-	 * Splits the leading `<nav class="toc">` that `Navigation::tableOfContents()` writes at the top
+	 * Splits the leading `<div class="toc">` that `Navigation::tableOfContents()` writes at the top
 	 * off the document, so the page can show the TOC in a panel of its own.
 	 *
 	 * @param string $html
 	 * @return array{0: string, 1: string} The TOC and the rest of the document.
 	 */
 	protected function splitToc(string $html): array {
-		if (!str_starts_with($html, '<nav class="toc"')) {
+		if (!str_starts_with($html, '<div class="toc"')) {
 			return ['', $html];
 		}
-		$end = strpos($html, '</nav>');
+		$end = strpos($html, '</div>');
 		if ($end === false) {
 			return ['', $html];
 		}
-		$end += strlen('</nav>');
+		$end += strlen('</div>');
 
 		return [substr($html, 0, $end), ltrim(substr($html, $end), "\n")];
 	}
@@ -1318,7 +1320,7 @@ CARVE,
 			],
 			'toc' => [
 				'name' => 'Navigation::tableOfContents()',
-				'description' => 'Generates a table of contents from the headings and inserts it at the top (default) or the bottom of the document, in a `<nav class="toc">`. This demo splits the top TOC off the HTML and shows it in a panel of its own, as a host does for a sidebar.',
+				'description' => 'Generates a table of contents from the headings and inserts it at the top (default) or the bottom of the document, in a `<div class="toc">`. This demo splits the top TOC off the HTML and shows it in a panel of its own, as a host does for a sidebar.',
 				'example_carve' => <<<'CARVE'
 = Carve Documentation
 
@@ -1359,7 +1361,7 @@ CARVE,
 			],
 			'toc_placement' => [
 				'name' => 'Navigation::tocPlacement()',
-				'description' => 'In-document placement directives. `::: toc` renders a `<nav class="toc">` exactly where written (unlike Navigation::tableOfContents(), which injects one TOC at the document top or bottom), so a long document can place its contents after an intro. A `{depth=N}` or `{from=X to=Y}` attribute line before the opener sets an optional level window. `::: footnotes` (always-on core, no toggle needed) relocates the endnotes section to the marker. Both render byte-identical to carve-js.',
+				'description' => 'In-document placement directives. `::: toc` renders a `<div class="toc">` exactly where written (unlike Navigation::tableOfContents(), which injects one TOC at the document top or bottom), so a long document can place its contents after an intro. A `{depth=N}` or `{from=X to=Y}` attribute line before the opener sets an optional level window. `::: footnotes` (always-on core, no toggle needed) relocates the endnotes section to the marker. Both render byte-identical to carve-js.',
 				'example_carve' => <<<'CARVE'
 = Guide
 
@@ -1437,8 +1439,8 @@ CARVE,
 				],
 			],
 			'heading_level_shift' => [
-				'name' => 'Navigation::headingLevelShift()',
-				'description' => 'Shifts heading levels down (h1 → h2, h2 → h3, etc.). Useful when `h1` is reserved for the page title and document headings should start at `h2` for SEO and accessibility.',
+				'name' => 'headingShift option (core)',
+				'description' => 'The core render option `headingShift` shifts heading levels down (h1 → h2, h2 → h3, etc.); it replaces the 0.1 `Navigation::headingLevelShift()` extension. Useful when `h1` is reserved for the page title and document headings should start at `h2` for SEO and accessibility.',
 				'example_carve' => <<<'CARVE'
 = Main Title (becomes h2)
 
@@ -1910,9 +1912,9 @@ $options = ['extensions' => [$bundle]]; <2>
 $html = Carve::renderWithDocumentTransforms($source, $bundle->transforms(), $options)->html; <3>
 ```
 
-\<1> Create the bundle with its document transform.
-\<2> Register the bundle so `<n>` markers are recognized.
-\<3> Convert; callouts render as numbered bubbles.
+<1> Create the bundle with its document transform.
+<2> Register the bundle so `<n>` markers are recognized.
+<3> Convert; callouts render as numbered bubbles.
 CARVE,
 			],
 			'img_fence' => [

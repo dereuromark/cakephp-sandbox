@@ -924,10 +924,10 @@ class CarveControllerTest extends TestCase {
 
 		$response = json_decode((string)$this->_response->getBody(), true);
 		$this->assertNull($response['error']);
-		$this->assertStringStartsWith('<nav class="toc"', $response['toc']);
+		$this->assertStringStartsWith('<div class="toc"', $response['toc']);
 		$this->assertStringContainsString('href="#Heading-1"', $response['toc']);
 		$this->assertStringContainsString('href="#Heading-2"', $response['toc']);
-		$this->assertStringNotContainsString('<nav', $response['html']);
+		$this->assertStringNotContainsString('<div class="toc"', $response['html']);
 		$this->assertStringStartsWith('<section id="Heading-1">', $response['html']);
 	}
 
@@ -943,8 +943,8 @@ class CarveControllerTest extends TestCase {
 		$this->assertResponseCode(200);
 
 		$response = json_decode((string)$this->_response->getBody(), true);
-		$this->assertStringContainsString('<nav class="toc">', $response['html']);
-		$tocPos = strpos($response['html'], '<nav class="toc">');
+		$this->assertStringContainsString('<div class="toc">', $response['html']);
+		$tocPos = strpos($response['html'], '<div class="toc">');
 		$contentPos = strpos($response['html'], 'Content here');
 		$this->assertLessThan($contentPos, $tocPos, 'TOC should appear before content');
 	}
@@ -961,8 +961,8 @@ class CarveControllerTest extends TestCase {
 		$this->assertResponseCode(200);
 
 		$response = json_decode((string)$this->_response->getBody(), true);
-		$this->assertStringContainsString('<nav class="toc">', $response['html']);
-		$tocPos = strpos($response['html'], '<nav class="toc">');
+		$this->assertStringContainsString('<div class="toc">', $response['html']);
+		$tocPos = strpos($response['html'], '<div class="toc">');
 		$contentPos = strpos($response['html'], 'Content here');
 		$this->assertGreaterThan($contentPos, $tocPos, 'TOC should appear after content');
 	}
@@ -981,7 +981,7 @@ class CarveControllerTest extends TestCase {
 		$response = json_decode((string)$this->_response->getBody(), true);
 		$this->assertStringContainsString('@user', $response['html']);
 		$this->assertStringContainsString('href="https://example.com"', $response['html']);
-		$this->assertStringContainsString('<nav class="toc"', $response['toc']);
+		$this->assertStringContainsString('<div class="toc"', $response['toc']);
 		$this->assertStringContainsString('href="/sandbox/carve?user=user"', $response['html']);
 	}
 
@@ -1911,7 +1911,7 @@ class CarveControllerTest extends TestCase {
 	/**
 	 * @return void
 	 */
-	public function testConvertWithExtensionsImgFenceDropsTitle(): void {
+	public function testConvertWithExtensionsImgFenceEmptyAlt(): void {
 		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 20">'
 			. '<title>Blue badge</title>'
 			. '<rect width="60" height="20" fill="#3b82f6"/>'
@@ -1928,7 +1928,9 @@ class CarveControllerTest extends TestCase {
 		$this->assertNull($response['error']);
 		$this->assertStringContainsString('data:image/svg+xml,', $response['html']);
 		$this->assertStringContainsString('class="carve-svg"', $response['html']);
-		$this->assertStringNotContainsString('Blue badge', rawurldecode($response['html']));
+		// C2-X-059: the SVG keeps its <title>, but the image alt stays empty without an authored alt.
+		$this->assertStringContainsString('alt=""', $response['html']);
+		$this->assertStringNotContainsString('alt="Blue badge"', $response['html']);
 	}
 
 	/**
@@ -1999,6 +2001,8 @@ class CarveControllerTest extends TestCase {
 		$this->assertResponseCode(200);
 		$this->assertResponseContains('Carve &rarr; Media Embeds');
 		$this->assertResponseContains('data-carve-source');
+		$this->assertResponseContains('<iframe data-carve-source="::youtube[dQw4w9WgXcQ]');
+		$this->assertResponseNotContains('<p><iframe data-carve-source="::youtube');
 	}
 
 	/**

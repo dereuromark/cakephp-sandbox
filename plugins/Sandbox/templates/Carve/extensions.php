@@ -8,7 +8,7 @@
 $factoryCalls = [
 	'default_attributes' => "Transforms::defaultAttributes(['image' => ['loading' => 'lazy']])",
 	'smart_quotes' => "SmartQuotes::bundle('de')",
-	'heading_level_shift' => 'Navigation::headingLevelShift(1)',
+	'heading_level_shift' => "['headingShift' => 1] (core option)",
 	'vega_lite' => "FencedRender::bundle(language: 'vega-lite', cssClass: 'vega-lite', contentMode: 'text')",
 	'chart' => "FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: 'text')",
 	'tab_normalize' => 'Transforms::tabNormalize(4)',
@@ -353,7 +353,7 @@ $this->end();
 <div class="alert alert-info">
 	<strong>How Extensions Work:</strong>
 	In Carve 0.2 each standard extension is a factory returning a bundle or definition that claims
-	core syntax (a <code>:name[...]</code> span, a <code>::: name</code> div, a fence word) and renders it.
+	core syntax (a <code>:name[...]</code> span, a <code>::name[...]</code> leaf line, a <code>::: name</code> div, a fence word) and renders it.
 	Pass it in the <code>extensions</code> option of <code>Carve::render()</code>; bundles with document
 	transforms go through <code>Carve::renderWithDocumentTransforms()</code>. Entries marked
 	<em>core</em> need no extension at all.
