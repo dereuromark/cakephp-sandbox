@@ -5,6 +5,8 @@ namespace Sandbox\Test\TestCase\Carve;
 
 use Cake\Core\Configure;
 use Cake\TestSuite\TestCase;
+use MarkupCarve\Carve\Include\IncludeFailure;
+use MarkupCarve\Carve\Include\IncludeRequest;
 use Sandbox\Carve\SnippetCatalogResolver;
 
 /**
@@ -25,8 +27,8 @@ class SnippetCatalogResolverTest extends TestCase {
 			'library/http:example.crv',
 			'library/../../config/app.php',
 		] as $path) {
-			$result = $resolver->resolve(['path' => $path, 'options' => [], 'from' => 'library/chapter.crv', 'budget' => 4096]);
-			$this->assertSame(['error' => 'outside_root'], $result, $path);
+			$result = $resolver->resolve(new IncludeRequest($path, 4096, from: 'library/chapter.crv'));
+			$this->assertSame(IncludeFailure::OutsideRoot, $result->failure, $path);
 		}
 	}
 
@@ -38,12 +40,12 @@ class SnippetCatalogResolverTest extends TestCase {
 		$snippets = Configure::read('CarveSnippets', []);
 		$resolver = new SnippetCatalogResolver($snippets);
 
-		$result = $resolver->resolve(['path' => 'sign-off.crv', 'options' => [], 'from' => 'library/chapter.crv', 'budget' => 4096]);
-		$this->assertSame('library/sign-off.crv', $result['id'] ?? null);
-		$this->assertSame($snippets['library/sign-off.crv']['source'], $result['text'] ?? null);
+		$result = $resolver->resolve(new IncludeRequest('sign-off.crv', 4096, from: 'library/chapter.crv'));
+		$this->assertSame('library/sign-off.crv', $result->id);
+		$this->assertSame($snippets['library/sign-off.crv']['source'], $result->text);
 
-		$missing = $resolver->resolve(['path' => 'library/none.crv', 'options' => [], 'budget' => 4096]);
-		$this->assertSame(['error' => 'not_found'], $missing);
+		$missing = $resolver->resolve(new IncludeRequest('library/none.crv', 4096));
+		$this->assertSame(IncludeFailure::NotFound, $missing->failure);
 	}
 
 }

@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace Sandbox\Carve;
 
+use MarkupCarve\Carve\Include\IncludeFailure;
+use MarkupCarve\Carve\Include\IncludeRequest;
 use MarkupCarve\Carve\Include\IncludeResolver;
+use MarkupCarve\Carve\Include\IncludeResponse;
 
 /**
  * Resolves only the public, read-only `library/` namespace from a source map.
@@ -16,25 +19,21 @@ class SnippetCatalogResolver implements IncludeResolver {
 	public function __construct(protected array $snippets) {
 	}
 
-	/**
-	 * @param array{path: string, options: array<mixed>, section?: mixed, from?: string, budget: int} $request
-	 * @return array{text: string, id: string}|array{error: string, id?: string}
-	 */
-	public function resolve(array $request): array {
-		$canonical = $this->canonicalPath($request['path'], $request['from'] ?? null);
+	public function resolve(IncludeRequest $request): IncludeResponse {
+		$canonical = $this->canonicalPath($request->path, $request->from);
 		if ($canonical === null) {
-			return ['error' => 'outside_root'];
+			return new IncludeResponse(failure: IncludeFailure::OutsideRoot);
 		}
 
 		$snippet = $this->snippets[$canonical] ?? null;
 		if ($snippet === null) {
-			return ['error' => 'not_found'];
+			return new IncludeResponse(failure: IncludeFailure::NotFound);
 		}
-		if (strlen($snippet['source']) > $request['budget']) {
-			return ['error' => 'size_exceeded', 'id' => $canonical];
+		if (strlen($snippet['source']) > $request->budget) {
+			return new IncludeResponse(id: $canonical, failure: IncludeFailure::SizeExceeded);
 		}
 
-		return ['text' => $snippet['source'], 'id' => $canonical];
+		return new IncludeResponse(text: $snippet['source'], id: $canonical);
 	}
 
 	protected function canonicalPath(string $path, ?string $includingPath): ?string {

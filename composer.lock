@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4c04007c64042d53b74d2f383a93eb1f",
+    "content-hash": "48ee135b933e84c77780b3e1cdb743ee",
     "packages": [
         {
             "name": "brick/math",
@@ -6014,16 +6014,16 @@
         },
         {
             "name": "markup-carve/carve-php",
-            "version": "dev-main",
+            "version": "dev-release/0.2.1-cut",
             "source": {
                 "type": "git",
                 "url": "https://github.com/markup-carve/carve-php.git",
-                "reference": "f9f80bf7230335c5ae3f9f01ee37112bc61442b0"
+                "reference": "ad9548152e68e08e8567e43e5caf3622af3c4c5a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/markup-carve/carve-php/zipball/f9f80bf7230335c5ae3f9f01ee37112bc61442b0",
-                "reference": "f9f80bf7230335c5ae3f9f01ee37112bc61442b0",
+                "url": "https://api.github.com/repos/markup-carve/carve-php/zipball/ad9548152e68e08e8567e43e5caf3622af3c4c5a",
+                "reference": "ad9548152e68e08e8567e43e5caf3622af3c4c5a",
                 "shasum": ""
             },
             "require": {
@@ -6046,7 +6046,6 @@
                 "league/commonmark": "Required for Markdown and GFM import (^2.10.10).",
                 "php-collective/djot": "Required for Djot import (^0.1.36)."
             },
-            "default-branch": true,
             "bin": [
                 "bin/carve"
             ],
@@ -6083,7 +6082,7 @@
             ],
             "support": {
                 "issues": "https://github.com/markup-carve/carve-php/issues",
-                "source": "https://github.com/markup-carve/carve-php/tree/main"
+                "source": "https://github.com/markup-carve/carve-php/tree/release/0.2.1-cut"
             },
             "funding": [
                 {
@@ -6091,8 +6090,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T16:47:59+00:00",
-            "published-time": "2026-12-04T16:48:05+00:00"
+            "time": "2026-12-12T10:40:15+00:00",
+            "published-time": "2026-12-12T11:37:32+00:00"
         },
         {
             "name": "markup-carve/carve-php-chat",
@@ -14337,9 +14336,9 @@
         },
         {
             "package": "markup-carve/carve-php",
-            "version": "dev-main",
-            "alias": "0.2.0",
-            "alias_normalized": "0.2.0.0"
+            "version": "dev-release/0.2.1-cut",
+            "alias": "0.2.1",
+            "alias_normalized": "0.2.1.0"
         },
         {
             "package": "php-collective/file-storage",

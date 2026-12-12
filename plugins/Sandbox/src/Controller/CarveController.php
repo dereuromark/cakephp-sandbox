@@ -16,7 +16,13 @@ use HTMLPurifier;
 use HTMLPurifier_AttrDef;
 use HTMLPurifier_AttrDef_CSS_Color;
 use HTMLPurifier_Config;
+use MarkupCarve\Carve\Ast\Node\Document;
+use MarkupCarve\Carve\Ast\Node\Frontmatter;
+use MarkupCarve\Carve\Ast\NodeType;
+use MarkupCarve\Carve\Ast\Value\Attributes;
 use MarkupCarve\Carve\Carve;
+use MarkupCarve\Carve\CarveRenderError;
+use MarkupCarve\Carve\Diagnostics\Channel;
 use MarkupCarve\Carve\Diagnostics\Diagnostic;
 use MarkupCarve\Carve\Export\AnsiExporter;
 use MarkupCarve\Carve\Export\MarkdownExporter;
@@ -26,7 +32,9 @@ use MarkupCarve\Carve\Extension\Citations;
 use MarkupCarve\Carve\Extension\CodeCallouts;
 use MarkupCarve\Carve\Extension\CodeGroup;
 use MarkupCarve\Carve\Extension\ColorSwatch;
+use MarkupCarve\Carve\Extension\DefaultAttributes;
 use MarkupCarve\Carve\Extension\Details;
+use MarkupCarve\Carve\Extension\FenceContent;
 use MarkupCarve\Carve\Extension\FencedRender;
 use MarkupCarve\Carve\Extension\Glossary;
 use MarkupCarve\Carve\Extension\ImgFence;
@@ -38,12 +46,22 @@ use MarkupCarve\Carve\Extension\SemanticSpan;
 use MarkupCarve\Carve\Extension\SmartQuotes;
 use MarkupCarve\Carve\Extension\Spoiler;
 use MarkupCarve\Carve\Extension\Tabs;
+use MarkupCarve\Carve\Extension\TabsMode;
+use MarkupCarve\Carve\Extension\TocPosition;
 use MarkupCarve\Carve\Extension\Transforms;
 use MarkupCarve\Carve\Extension\Wikilinks;
-use MarkupCarve\Carve\Node;
+use MarkupCarve\Carve\Option\HeadingIds;
+use MarkupCarve\Carve\Option\ImportFormat;
+use MarkupCarve\Carve\Option\Includes;
+use MarkupCarve\Carve\Option\OptionDefault;
+use MarkupCarve\Carve\Option\PhpImport;
+use MarkupCarve\Carve\Option\RenderMode;
+use MarkupCarve\Carve\Option\RenderProfile;
+use MarkupCarve\Carve\Option\Social;
+use MarkupCarve\Carve\Option\SoftBreak;
+use MarkupCarve\Carve\Options as CarveOptions;
 use MarkupCarve\Carve\ProseMirror\ProseMirrorRenderer;
 use MarkupCarve\Carve\ProseMirror\ProseMirrorToCarve;
-use MarkupCarve\Carve\RenderError;
 use MarkupCarve\Carve\RenderResult;
 use MarkupCarve\Chat\ChatPreviewRenderer;
 use MarkupCarve\Chat\ChatRenderer;
@@ -120,7 +138,7 @@ class CarveController extends SandboxAppController {
 			CodeCallouts::bundle(),
 			// Text mode so the Chart.js config rides in <pre class="chart"> as escaped text and
 			// survives sanitizing; the page renders it client-side.
-			FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: 'text'),
+			FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: FenceContent::Text),
 			// Tabs in code render unevenly without a CSS tab-size.
 			Transforms::tabNormalize(4),
 		];
@@ -129,12 +147,12 @@ class CarveController extends SandboxAppController {
 	/**
 	 * Renders with extensions, running the document transforms of every bundle.
 	 *
-	 * @param \MarkupCarve\Carve\Node|string $input
+	 * @param \MarkupCarve\Carve\Ast\Node\Document|string $input
 	 * @param array<\MarkupCarve\Carve\Extension\Bundle|\MarkupCarve\Carve\Extension\ExtensionDefinition|\MarkupCarve\Carve\Extension\ExtensionProvider> $extensions
 	 * @param array<string, mixed> $options
 	 * @return \MarkupCarve\Carve\RenderResult
 	 */
-	protected function renderCarve(Node|string $input, array $extensions = [], array $options = []): RenderResult {
+	protected function renderCarve(Document|string $input, array $extensions = [], array $options = []): RenderResult {
 		$transforms = [];
 		foreach ($extensions as $extension) {
 			if ($extension instanceof Bundle) {
@@ -145,7 +163,37 @@ class CarveController extends SandboxAppController {
 			$options['extensions'] = $extensions;
 		}
 
-		return Carve::renderWithDocumentTransforms($input, $transforms, $options);
+		return Carve::renderWithDocumentTransforms($input, $transforms, $this->carveOptions($options));
+	}
+
+	/**
+	 * Convert the playground's form settings into the typed Carve API.
+	 *
+	 * @param array<string, mixed> $settings
+	 */
+	protected function carveOptions(array $settings = []): CarveOptions {
+		$includes = $settings['includes'] ?? null;
+
+		return new CarveOptions(
+			alignTables: $settings['alignTables'] ?? OptionDefault::Unset,
+			extensions: $settings['extensions'] ?? OptionDefault::Unset,
+			headingIds: isset($settings['headingIds']) ? HeadingIds::from($settings['headingIds']) : OptionDefault::Unset,
+			headingShift: $settings['headingShift'] ?? OptionDefault::Unset,
+			includes: $includes === null ? OptionDefault::Unset : new Includes(
+				$includes['resolver'],
+				depth: $includes['depth'] ?? null,
+				bytes: $includes['bytes'] ?? null,
+				maxDiagnostics: $includes['maxDiagnostics'] ?? null,
+			),
+			mode: isset($settings['mode']) ? RenderMode::from($settings['mode']) : OptionDefault::Unset,
+			profile: isset($settings['profile']) ? RenderProfile::from($settings['profile']) : OptionDefault::Unset,
+			rawHtml: $settings['rawHtml'] ?? OptionDefault::Unset,
+			roundtrip: $settings['roundtrip'] ?? OptionDefault::Unset,
+			softBreak: isset($settings['softBreak']) ? SoftBreak::from($settings['softBreak']) : OptionDefault::Unset,
+			social: isset($settings['social']) ? new Social(mentionUrl: $settings['social']['mentionUrl'] ?? null) : OptionDefault::Unset,
+			sourceLines: $settings['sourceLines'] ?? OptionDefault::Unset,
+			strictLosses: $settings['strictLosses'] ?? OptionDefault::Unset,
+		);
 	}
 
 	/**
@@ -174,7 +222,7 @@ class CarveController extends SandboxAppController {
 
 		$warnings = [];
 		try {
-			foreach (Carve::lint($source, $options) as $finding) {
+			foreach (Carve::lint($source, $this->carveOptions($options)) as $finding) {
 				$warnings[] = $this->diagnosticRow($source, $finding);
 			}
 		} catch (Throwable) {
@@ -194,9 +242,11 @@ class CarveController extends SandboxAppController {
 	protected function diagnosticRow(string $source, Diagnostic $diagnostic): array {
 		$line = null;
 		$column = null;
-		if ($diagnostic->file === null) {
+		if ($diagnostic->file === null && $diagnostic->range !== null) {
 			try {
-				['line' => $line, 'column' => $column] = Carve::positionOf($source, $diagnostic->startOffset);
+				$position = Carve::positionOf($source, $diagnostic->range->startOffset);
+				$line = $position->line;
+				$column = $position->column;
 			} catch (Throwable) {
 			}
 		}
@@ -204,9 +254,9 @@ class CarveController extends SandboxAppController {
 		return [
 			'line' => $line,
 			'column' => $column,
-			'rule' => $diagnostic->code,
-			'severity' => $diagnostic->severity,
-			'category' => $diagnostic->channel,
+			'rule' => $diagnostic->code->value,
+			'severity' => $diagnostic->severity->value,
+			'category' => $diagnostic->channel->value,
 			'message' => $diagnostic->message,
 			'file' => $diagnostic->file,
 			'path' => $diagnostic->path,
@@ -312,7 +362,7 @@ class CarveController extends SandboxAppController {
 				$result['ms'] = round((microtime(true) - $start) * 1000, 2);
 				$result['html'] = $raw ? $rendered->html : $this->sanitizeHtml($rendered->html);
 				foreach ($rendered->diagnostics as $diagnostic) {
-					if ($diagnostic->channel === 'render-loss') {
+					if ($diagnostic->channel === Channel::RenderLoss) {
 						$result['violations'][] = $this->violationRow($diagnostic);
 					} elseif ($collectWarnings) {
 						$result['warnings'][] = $this->diagnosticRow($carve, $diagnostic);
@@ -325,13 +375,13 @@ class CarveController extends SandboxAppController {
 					// `carve render --strict` (C2-T-051): any entry fails the render, the HTML is still written.
 					$result['error'] = sprintf('Strict: %d %s, first: %s', count($rendered->diagnostics), count($rendered->diagnostics) === 1 ? 'entry' : 'entries', $rendered->diagnostics[0]->message);
 				}
-				foreach (Carve::includeDependencies($carve, ['includes' => $includes]) as $dependency) {
+				foreach (Carve::includeDependencies($carve, $this->carveOptions(['includes' => $includes])) as $dependency) {
 					$result['dependencies'][] = [
-						'target' => $dependency['file'] ?? $dependency['path'],
-						'resolved' => $dependency['read'],
+						'target' => $dependency->file ?? $dependency->path,
+						'resolved' => $dependency->read,
 					];
 				}
-			} catch (RenderError $e) {
+			} catch (CarveRenderError $e) {
 				$result['error'] = 'Profile violation: ' . $e->getMessage();
 				foreach ($e->diagnostics as $diagnostic) {
 					$result['violations'][] = $this->violationRow($diagnostic);
@@ -354,7 +404,7 @@ class CarveController extends SandboxAppController {
 	protected function violationRow(Diagnostic $diagnostic): array {
 		return [
 			'nodeType' => $diagnostic->foreignType ?? $diagnostic->path,
-			'reason' => $diagnostic->code,
+			'reason' => $diagnostic->code->value,
 			'message' => $diagnostic->message,
 		];
 	}
@@ -380,7 +430,7 @@ class CarveController extends SandboxAppController {
 			$result['error'] = __('Nothing to format: the editor is empty.');
 		} else {
 			try {
-				$result['carve'] = Carve::format($carve, ['alignTables' => $alignTables, 'extensions' => $this->defaultExtensions()]);
+				$result['carve'] = Carve::format($carve, new CarveOptions(alignTables: $alignTables, extensions: array_values($this->defaultExtensions())));
 			} catch (Throwable $e) {
 				$result['error'] = __('Could not format: {0}', $e->getMessage());
 			}
@@ -433,7 +483,7 @@ class CarveController extends SandboxAppController {
 		$output = '';
 		$error = null;
 		try {
-			$output = Carve::render($carve, ['extensions' => [new MediaEmbedExtension()]]);
+			$output = Carve::render($carve, new CarveOptions(extensions: [new MediaEmbedExtension()]));
 		} catch (Throwable $e) {
 			$error = $e->getMessage();
 		}
@@ -715,7 +765,7 @@ CARVE,
 
 		$examples = [];
 		foreach ($this->getTreeExamples() as $key => $example) {
-			$example['html'] = Carve::render($example['carve'], ['extensions' => $extensions[$example['mode'] ?? 'plain']]);
+			$example['html'] = Carve::render($example['carve'], new CarveOptions(extensions: $extensions[$example['mode'] ?? 'plain']));
 			$examples[$key] = $example;
 		}
 
@@ -1025,7 +1075,7 @@ CARVE,
 
 							break;
 						case 'toc_bottom':
-							$extensions[] = Navigation::tableOfContents(position: 'bottom');
+							$extensions[] = Navigation::tableOfContents(position: TocPosition::Bottom);
 
 							break;
 						case 'toc_placement':
@@ -1033,12 +1083,12 @@ CARVE,
 
 							break;
 						case 'default_attributes':
-							$extensions[] = Transforms::defaultAttributes([
-								'image' => ['loading' => 'lazy', 'decoding' => 'async'],
-								'table' => ['class' => 'table table-striped'],
-								'link' => ['class' => 'text-primary'],
-								'code_block' => ['class' => 'bg-dark text-light p-2 rounded'],
-							]);
+							$extensions[] = Transforms::defaultAttributes(
+								new DefaultAttributes(NodeType::Image, new Attributes(keyValues: [['loading', 'lazy'], ['decoding', 'async']])),
+								new DefaultAttributes(NodeType::Table, new Attributes(classes: ['table', 'table-striped'])),
+								new DefaultAttributes(NodeType::Link, new Attributes(classes: ['text-primary'])),
+								new DefaultAttributes(NodeType::CodeBlock, new Attributes(classes: ['bg-dark', 'text-light', 'p-2', 'rounded'])),
+							);
 
 							break;
 						case 'semantic_span':
@@ -1070,15 +1120,15 @@ CARVE,
 						case 'vega_lite':
 							// Text mode (not the json-mode vegaLite() preset) so the spec rides in
 							// <pre class="vega-lite"> as escaped text and survives HTML sanitizing.
-							$extensions[] = FencedRender::bundle(language: 'vega-lite', cssClass: 'vega-lite', contentMode: 'text');
+							$extensions[] = FencedRender::bundle(language: 'vega-lite', cssClass: 'vega-lite', contentMode: FenceContent::Text);
 
 							break;
 						case 'tabs':
-							array_push($extensions, ...Tabs::extensions(true));
+							$extensions[] = Tabs::bundle();
 
 							break;
 						case 'tabs_aria':
-							array_push($extensions, ...Tabs::extensions(true, 'aria'));
+							$extensions[] = Tabs::bundle(TabsMode::Aria);
 
 							break;
 						case 'code_group':
@@ -1145,7 +1195,7 @@ CARVE,
 							break;
 						case 'chart':
 							// Text mode (not the json-mode chart() preset) so the config survives sanitizing.
-							$extensions[] = FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: 'text');
+							$extensions[] = FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: FenceContent::Text);
 
 							break;
 						case 'img_fence':
@@ -1171,10 +1221,10 @@ CARVE,
 				if (in_array('frontmatter', $enabledExtensions, true)) {
 					// Frontmatter is core in 0.2: the tree's first child, never rendered.
 					$first = Carve::parse($carve)->children[0] ?? null;
-					if ($first !== null && $first->type === 'frontmatter') {
+					if ($first instanceof Frontmatter) {
 						$result['frontmatter'] = [
-							'format' => $first->f['format'] ?? null,
-							'content' => $first->f['value'] ?? '',
+							'format' => $first->format,
+							'content' => $first->value,
 						];
 						// Host code: frontmatter renders nothing (C2-H-070), so the page writes the comment itself.
 						if ($result['rawHtml'] !== '' && $this->request->getData('frontmatter_as_comment')) {
@@ -1907,7 +1957,7 @@ CARVE,
 				'example_carve' => <<<'CARVE'
 ```php
 $bundle = CodeCallouts::bundle(); <1>
-$options = ['extensions' => [$bundle]]; <2>
+$options = new Options(extensions: [$bundle]); <2>
 
 $html = Carve::renderWithDocumentTransforms($source, $bundle->transforms(), $options)->html; <3>
 ```
@@ -2004,7 +2054,7 @@ CARVE,
 
 		if ($markdown) {
 			try {
-				$result['carve'] = Carve::importDocument($markdown, ['from' => 'gfm'])->source;
+				$result['carve'] = Carve::importDocument($markdown, new CarveOptions(), new PhpImport(ImportFormat::Gfm))->source;
 				// Lint the OUTPUT: a habit surviving the conversion is a
 				// converter gap, and it renders as literal text from here on.
 				$result['lint'] = $this->lintCarve($result['carve'], false);
@@ -2048,12 +2098,12 @@ CARVE,
 
 		if ($html) {
 			try {
-				$import = Carve::importHtml($html, ['rawHtml' => $mode === 'raw']);
+				$import = Carve::importDocument($html, new CarveOptions(rawHtml: $mode === 'raw'));
 				$result['carve'] = $import->source;
 				foreach ($import->diagnostics as $diagnostic) {
 					$result['diagnostics'][] = [
-						'code' => $diagnostic->code,
-						'severity' => $diagnostic->severity,
+						'code' => $diagnostic->code->value,
+						'severity' => $diagnostic->severity->value,
 						'message' => $diagnostic->message,
 						'path' => $diagnostic->path,
 					];
@@ -2304,7 +2354,7 @@ CARVE,
 				$result['msToHtml'] = round((microtime(true) - $t) * 1000, 2);
 
 				$t = microtime(true);
-				$carve2 = Carve::importHtml($rawHtml1)->source;
+				$carve2 = Carve::importDocument($rawHtml1)->source;
 				$result['msToCarve'] = round((microtime(true) - $t) * 1000, 2);
 
 				$rawHtml2 = Carve::render($carve2);
@@ -2342,10 +2392,10 @@ CARVE,
 		// 0.2 has no Markdown carrier format; the `roundtrip` render option writes the HTML carriers.
 		if ($format === 'markdown') {
 			$exported = (new MarkdownExporter())->export(Carve::parse($carve))->output;
-			$back = Carve::importDocument($exported, ['from' => 'gfm'])->source;
+			$back = Carve::importDocument($exported, new CarveOptions(), new PhpImport(ImportFormat::Gfm))->source;
 		} else {
-			$exported = Carve::render($carve, ['roundtrip' => $carry]);
-			$back = Carve::importHtml($exported)->source;
+			$exported = Carve::render($carve, new CarveOptions(roundtrip: $carry));
+			$back = Carve::importDocument($exported)->source;
 		}
 
 		return [
@@ -2408,7 +2458,7 @@ CARVE,
 
 				$start = microtime(true);
 				// A stored 1.x tree (0.1 engines) is migrated first; a 2.0 tree passes through.
-				$document = Carve::decodeTree((string)json_encode(Carve::migrateTree($tree)['document']));
+				$document = Carve::migrateTree($tree)->tree;
 				$result['ms'] = round((microtime(true) - $start) * 1000, 2);
 				$result['html'] = $this->sanitizeHtml(Carve::render($document));
 				$result['carve'] = Carve::write($document);
@@ -2590,7 +2640,7 @@ CARVE,
 
 		if ($djot) {
 			try {
-				$result['carve'] = Carve::importDocument($djot, ['from' => 'djot'])->source;
+				$result['carve'] = Carve::importDocument($djot, new CarveOptions(), new PhpImport(ImportFormat::Djot))->source;
 			} catch (Throwable $e) {
 				$result['error'] = $e->getMessage();
 			}
@@ -2809,7 +2859,7 @@ CARVE,
 	protected function isEngineSanitizedSvg(string $svg): bool {
 		$fence = Carve::safeCodeFence($svg);
 		try {
-			$html = Carve::render($fence . "img\n" . $svg . "\n" . $fence . "\n", ['extensions' => [ImgFence::bundle()]]);
+			$html = Carve::render($fence . "img\n" . $svg . "\n" . $fence . "\n", new CarveOptions(extensions: [ImgFence::bundle()]));
 		} catch (Throwable) {
 			return false;
 		}
@@ -3075,7 +3125,7 @@ HTML;
 		$math = $renderers['math'] ?? null;
 		$extensions = [
 			Transforms::tabNormalize(4),
-			...Tabs::extensions(true, 'aria'),
+			Tabs::bundle(TabsMode::Aria),
 			CodeGroup::bundle(),
 			Details::bundle(),
 			Spoiler::bundle(),

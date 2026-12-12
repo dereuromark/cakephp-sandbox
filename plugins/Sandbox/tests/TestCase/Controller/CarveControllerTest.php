@@ -2042,7 +2042,7 @@ class CarveControllerTest extends TestCase {
 		$response = json_decode((string)$this->_response->getBody(), true);
 		$this->assertNull($response['error']);
 		$this->assertStringContainsString('"type": "thematic_break"', $response['json']);
-		$this->assertStringContainsString('"astVersion": "2.0"', $response['json']);
+		$this->assertStringContainsString('"astVersion": "3.0"', $response['json']);
 		$this->assertTrue($response['stable']);
 	}
 
@@ -2056,6 +2056,7 @@ class CarveControllerTest extends TestCase {
 		$this->assertNoRedirect();
 		// Level 0 is core; Level 3 is the host extension rendering nested disclosures.
 		$this->assertResponseContains('<div class="tree">');
+		$this->assertResponseContains('class="tree collapsible');
 		$this->assertResponseContains('<details open><summary>');
 		$this->assertResponseNotContains('Error:');
 	}

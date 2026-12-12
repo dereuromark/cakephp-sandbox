@@ -56,9 +56,9 @@ JSON;
 
 <h2>AST Inspector</h2>
 <p>
-	The parsed document as JSON, in the AST 2.0 shape the
+	The parsed document as JSON, in the AST 3.0 shape the
 	<a href="https://github.com/markup-carve/carve" target="_blank">spec</a> pins
-	(<code>"astVersion": "2.0"</code>). Editors, linters and structural diffing work on this tree
+	(<code>"astVersion": "3.0"</code>). Editors, linters and structural diffing work on this tree
 	instead of rendering HTML and parsing it back.
 </p>
 
@@ -69,7 +69,7 @@ JSON;
 	engine-private, a tree produced by <strong>carve-js</strong> or
 	<strong>carve-rs</strong> decodes here - and one that fails the schema
 	is rejected outright instead of being silently read as a different document.
-	A stored 1.x tree from a 0.1 engine is migrated to 2.0 first (<code>Carve::migrateTree()</code>).
+	A stored 1.x or 2.0 tree is migrated to 3.0 first (<code>Carve::migrateTree()</code>).
 </div>
 
 <h4>Carve <i class="bi bi-arrow-right"></i> AST</h4>
@@ -136,7 +136,7 @@ JSON;
 
 $document = Carve::parse($source);
 
-// AST 2.0 JSON; every node carries its source position in `pos`.
+// AST 3.0 JSON; every node carries its source position in `pos`.
 $json = Carve::encodeTree($document);
 $again = Carve::decodeTree($json);
 
@@ -144,7 +144,7 @@ Carve::render($again); // identical to Carve::render($document)
 Carve::write($again);  // back to canonical Carve source
 
 // A 1.x tree stored by a 0.1 engine:
-$document = Carve::decodeTree(json_encode(Carve::migrateTree($oldJson)['document']));</code></pre>
+$document = Carve::migrateTree($oldJson)->tree;</code></pre>
 
 </div>
 
