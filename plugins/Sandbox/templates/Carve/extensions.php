@@ -6,11 +6,11 @@
 
 // Factory calls for the usage snippets where the example name is not the full call.
 $factoryCalls = [
-	'default_attributes' => "Transforms::defaultAttributes(['image' => ['loading' => 'lazy']])",
+	'default_attributes' => "Transforms::defaultAttributes(new DefaultAttributes(NodeType::Image, new Attributes(keyValues: [['loading', 'lazy']])))",
 	'smart_quotes' => "SmartQuotes::bundle('de')",
 	'heading_level_shift' => "['headingShift' => 1] (core option)",
-	'vega_lite' => "FencedRender::bundle(language: 'vega-lite', cssClass: 'vega-lite', contentMode: 'text')",
-	'chart' => "FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: 'text')",
+	'vega_lite' => "FencedRender::bundle(language: 'vega-lite', cssClass: 'vega-lite', contentMode: FenceContent::Text)",
+	'chart' => "FencedRender::bundle(language: 'chart', cssClass: 'chart', contentMode: FenceContent::Text)",
 	'tab_normalize' => 'Transforms::tabNormalize(4)',
 	'color_swatch' => 'ColorSwatch::bundle(tint: true)',
 ];
@@ -18,6 +18,8 @@ $factoryCalls = [
 $transformBundles = ['default_attributes', 'tab_normalize', 'code_callouts', 'glossary', 'index', 'citations'];
 $coreRender = <<<'PHP'
 use MarkupCarve\Carve\Carve;
+use MarkupCarve\Carve\Options;
+use MarkupCarve\Carve\Option\Social;
 
 // Core syntax: no extension needed.
 $html = Carve::render($source);
@@ -27,53 +29,59 @@ $coreSnippets = [
 use MarkupCarve\Carve\Carve;
 
 // Core syntax: the social option turns mentions and tags into links.
-$html = Carve::render($source, ['social' => [
-    'mentionUrl' => '/users/{name}',
-    'tagUrl' => '/tags/{name}',
-]]);
+$html = Carve::render($source, new Options(social: new Social(
+    mentionUrl: '/users/{name}',
+    tagUrl: '/tags/{name}',
+)));
 PHP,
 	'admonition' => $coreRender,
 	'inline_footnotes' => $coreRender,
 	'ascii_heading_ids' => <<<'PHP'
 use MarkupCarve\Carve\Carve;
+use MarkupCarve\Carve\Options;
+use MarkupCarve\Carve\Option\HeadingIds;
 
 // Core render option: no extension needed.
-$html = Carve::render($source, ['headingIds' => 'ascii']);
+$html = Carve::render($source, new Options(headingIds: HeadingIds::Ascii));
 PHP,
 	'lowercase_heading_ids' => <<<'PHP'
 use MarkupCarve\Carve\Carve;
+use MarkupCarve\Carve\Options;
+use MarkupCarve\Carve\Option\HeadingIds;
 
 // Core render option: no extension needed.
-$html = Carve::render($source, ['headingIds' => 'lower']);
+$html = Carve::render($source, new Options(headingIds: HeadingIds::Lower));
 PHP,
 	'frontmatter' => <<<'PHP'
 use MarkupCarve\Carve\Carve;
+use MarkupCarve\Carve\Ast\Node\Frontmatter;
 
 // Core syntax: frontmatter is the first child of the tree and never rendered.
 $document = Carve::parse($source);
 $first = $document->children[0] ?? null;
-if ($first !== null && $first->type === 'frontmatter') {
-    $format = $first->f['format'];  // 'yaml', 'toml', ...
-    $content = $first->f['value']; // raw string content
+if ($first instanceof Frontmatter) {
+    $format = $first->format;  // 'yaml', 'toml', ...
+    $content = $first->value; // raw string content
 }
 
 $html = Carve::render($document);
 
 // Host code, not Carve: frontmatter renders nothing (C2-H-070), so a host that
 // wants it in the page writes the comment itself.
-if ($first !== null && $first->type === 'frontmatter') {
-    $html = '<!-- frontmatter (' . $first->f['format'] . ")\n"
-        . str_replace('--', '- -', rtrim($first->f['value'], "\n")) . "\n-->\n" . $html;
+if ($first instanceof Frontmatter) {
+    $html = '<!-- frontmatter (' . $first->format . ")\n"
+        . str_replace('--', '- -', rtrim($first->value, "\n")) . "\n-->\n" . $html;
 }
 PHP,
 	'toc' => <<<'PHP'
 use MarkupCarve\Carve\Carve;
 use MarkupCarve\Carve\Extension\Navigation;
+use MarkupCarve\Carve\Options;
 
 // Writes a <nav class="toc"> at the top (default) or the bottom of the HTML.
-$html = Carve::render($source, ['extensions' => [
+$html = Carve::render($source, new Options(extensions: [
     Navigation::tableOfContents(),
-]]);
+]));
 
 // For a sidebar, split the leading <nav class="toc">...</nav> off the HTML.
 PHP,
@@ -84,18 +92,24 @@ $usageSnippet = function (string $key, string $name) use ($factoryCalls, $transf
 	}
 	$call = $factoryCalls[$key] ?? $name;
 	$class = strstr($call, '::', true) ?: $call;
-	$uses = 'use MarkupCarve\Carve\Carve;' . "\n" . 'use MarkupCarve\Carve\Extension\\' . $class . ';' . "\n\n";
+	$uses = 'use MarkupCarve\Carve\Carve;' . "\n" . 'use MarkupCarve\Carve\Options;' . "\n" . 'use MarkupCarve\Carve\Extension\\' . $class . ';' . "\n";
+	if ($key === 'default_attributes') {
+		$uses .= 'use MarkupCarve\Carve\Ast\NodeType;' . "\n" . 'use MarkupCarve\Carve\Ast\Value\Attributes;' . "\n" . 'use MarkupCarve\Carve\Extension\DefaultAttributes;' . "\n";
+	}
+	if ($key === 'chart' || $key === 'vega_lite') {
+		$uses .= 'use MarkupCarve\Carve\Extension\FenceContent;' . "\n";
+	}
+	$uses .= "\n";
 	if ($key === 'tabs') {
-		return $uses . '$html = Carve::render($source, [\'extensions\' => Tabs::extensions(true)]);';
+		return $uses . '$html = Carve::render($source, new Options(extensions: [Tabs::bundle()]));';
 	}
 	if (in_array($key, $transformBundles, true)) {
 		return $uses . '$bundle = ' . $call . ";\n"
-			. '$html = Carve::renderWithDocumentTransforms($source, $bundle->transforms(), [' . "\n"
-			. '    \'extensions\' => [$bundle],' . "\n"
-			. '])->html;';
+			. '$html = Carve::renderWithDocumentTransforms($source, $bundle->transforms(),' . "\n"
+			. '    new Options(extensions: [$bundle]))->html;';
 	}
 
-	return $uses . '$html = Carve::render($source, [\'extensions\' => [' . $call . ']]);';
+	return $uses . '$html = Carve::render($source, new Options(extensions: [' . $call . ']));';
 };
 
 $this->append('script');
@@ -516,15 +530,20 @@ $this->end();
 		<div class="row mb-3">
 			<div class="col-md-6">
 				<h6>Usage Example:</h6>
-				<pre class="bg-light p-2 border rounded"><code class="language-php">// Insert the TOC at the top of the document (default)
-$html = Carve::render($source, ['extensions' => [
-    Navigation::tableOfContents(position: 'top'),
-]]);
+				<pre class="bg-light p-2 border rounded"><code class="language-php">use MarkupCarve\Carve\Carve;
+use MarkupCarve\Carve\Options;
+use MarkupCarve\Carve\Extension\Navigation;
+use MarkupCarve\Carve\Extension\TocPosition;
+
+// Insert the TOC at the top of the document (default)
+$html = Carve::render($source, new Options(extensions: [
+    Navigation::tableOfContents(position: TocPosition::Top),
+]));
 
 // Or at the bottom
-$html = Carve::render($source, ['extensions' => [
-    Navigation::tableOfContents(position: 'bottom'),
-]]);</code></pre>
+$html = Carve::render($source, new Options(extensions: [
+    Navigation::tableOfContents(position: TocPosition::Bottom),
+]));</code></pre>
 			</div>
 			<div class="col-md-6">
 				<h6>Position Options:</h6>

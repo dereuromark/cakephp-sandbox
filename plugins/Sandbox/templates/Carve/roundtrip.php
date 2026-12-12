@@ -40,7 +40,7 @@ $markdownFormat = $this->request->getQuery('format') === 'markdown';
 	Exports Carve to HTML or Markdown and imports it back:
 	<code>Carve &rarr; export &rarr; Carve</code>. The HTML trip runs twice, once as a plain
 	export and once with the <strong>roundtrip render option</strong>
-	(<code>Carve::render($carve, ['roundtrip' => true])</code>, <code>--roundtrip</code> on the CLI),
+	(<code>Carve::render($carve, new Options(roundtrip: true))</code>, <code>--roundtrip</code> on the CLI),
 	so you can see what the option keeps.
 </p>
 <ul class="small">

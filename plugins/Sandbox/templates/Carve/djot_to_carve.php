@@ -36,7 +36,7 @@ DJOT;
 <p>
 	Migrate <a href="https://djot.net" target="_blank">Djot</a> markup to
 	<a href="https://github.com/markup-carve/carve" target="_blank">Carve</a> syntax.
-	The Djot source is parsed as a document (<code>Carve::importDocument($djot, ['from' => 'djot'])</code>)
+	The Djot source is parsed as a document (<code>Carve::importDocument($djot, new Options(), new PhpImport(ImportFormat::Djot))</code>)
 	and written back as canonical Carve, so code, link destinations and escapes keep their meaning.
 	Edit on the left, see the Carve result on the right.
 </p>

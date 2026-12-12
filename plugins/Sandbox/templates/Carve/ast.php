@@ -27,23 +27,91 @@ CARVE;
 
 $defaultTree = <<<'JSON'
 {
-  "type": "document",
-  "astVersion": "2.0",
-  "children": [
-    {
-      "type": "heading",
-      "level": 2,
-      "children": [{ "type": "text", "value": "Pasted from another engine" }]
-    },
-    {
-      "type": "paragraph",
-      "children": [
-        { "type": "text", "value": "Field names are pinned by " },
-        { "type": "code", "value": "AST 2.0" },
-        { "type": "text", "value": "." }
-      ]
-    }
-  ]
+    "astVersion": "3.0",
+    "children": [
+        {
+            "children": [
+                {
+                    "pos": {
+                        "endColumn": 29,
+                        "endLine": 1,
+                        "endOffset": 28,
+                        "startColumn": 3,
+                        "startLine": 1,
+                        "startOffset": 2
+                    },
+                    "type": "text",
+                    "value": "Pasted from another engine"
+                }
+            ],
+            "generatedId": "Pasted-from-another-engine",
+            "level": 1,
+            "pos": {
+                "endColumn": 29,
+                "endLine": 1,
+                "endOffset": 28,
+                "startColumn": 1,
+                "startLine": 1,
+                "startOffset": 0
+            },
+            "type": "heading"
+        },
+        {
+            "children": [
+                {
+                    "pos": {
+                        "endColumn": 27,
+                        "endLine": 3,
+                        "endOffset": 56,
+                        "startColumn": 1,
+                        "startLine": 3,
+                        "startOffset": 30
+                    },
+                    "type": "text",
+                    "value": "Field names are pinned by "
+                },
+                {
+                    "pos": {
+                        "endColumn": 36,
+                        "endLine": 3,
+                        "endOffset": 65,
+                        "startColumn": 27,
+                        "startLine": 3,
+                        "startOffset": 56
+                    },
+                    "type": "code",
+                    "value": "AST 3.0"
+                },
+                {
+                    "pos": {
+                        "endColumn": 37,
+                        "endLine": 3,
+                        "endOffset": 66,
+                        "startColumn": 36,
+                        "startLine": 3,
+                        "startOffset": 65
+                    },
+                    "type": "text",
+                    "value": "."
+                }
+            ],
+            "pos": {
+                "endColumn": 37,
+                "endLine": 3,
+                "endOffset": 66,
+                "startColumn": 1,
+                "startLine": 3,
+                "startOffset": 30
+            },
+            "type": "paragraph"
+        }
+    ],
+    "srcByteLength": 67,
+    "stages": [
+        "referenceResolution",
+        "tableAlignment"
+    ],
+    "type": "document"
 }
 JSON;
 ?>
@@ -56,9 +124,9 @@ JSON;
 
 <h2>AST Inspector</h2>
 <p>
-	The parsed document as JSON, in the AST 2.0 shape the
+	The parsed document as JSON, in the AST 3.0 shape the
 	<a href="https://github.com/markup-carve/carve" target="_blank">spec</a> pins
-	(<code>"astVersion": "2.0"</code>). Editors, linters and structural diffing work on this tree
+	(<code>"astVersion": "3.0"</code>). Editors, linters and structural diffing work on this tree
 	instead of rendering HTML and parsing it back.
 </p>
 
@@ -69,7 +137,7 @@ JSON;
 	engine-private, a tree produced by <strong>carve-js</strong> or
 	<strong>carve-rs</strong> decodes here - and one that fails the schema
 	is rejected outright instead of being silently read as a different document.
-	A stored 1.x tree from a 0.1 engine is migrated to 2.0 first (<code>Carve::migrateTree()</code>).
+	A stored 1.x or 2.0 tree is migrated to 3.0 first (<code>Carve::migrateTree()</code>).
 </div>
 
 <h4>Carve <i class="bi bi-arrow-right"></i> AST</h4>
@@ -106,7 +174,7 @@ JSON;
 
 <h4>AST <i class="bi bi-arrow-right"></i> rendered</h4>
 <p class="text-muted small">
-	The reverse direction: paste a 2.0 tree from any engine (or a 1.x tree, which is migrated)
+	The reverse direction: paste a 3.0 tree from any engine (or a 1.x or 2.x tree, which is migrated)
 	and render it through the same formats as source. Edit the JSON below - break a field name
 	and watch the decoder refuse it rather than guess.
 </p>
@@ -136,7 +204,7 @@ JSON;
 
 $document = Carve::parse($source);
 
-// AST 2.0 JSON; every node carries its source position in `pos`.
+// AST 3.0 JSON; every node carries its source position in `pos`.
 $json = Carve::encodeTree($document);
 $again = Carve::decodeTree($json);
 
@@ -144,7 +212,7 @@ Carve::render($again); // identical to Carve::render($document)
 Carve::write($again);  // back to canonical Carve source
 
 // A 1.x tree stored by a 0.1 engine:
-$document = Carve::decodeTree(json_encode(Carve::migrateTree($oldJson)['document']));</code></pre>
+$document = Carve::migrateTree($oldJson)->tree;</code></pre>
 
 </div>
 

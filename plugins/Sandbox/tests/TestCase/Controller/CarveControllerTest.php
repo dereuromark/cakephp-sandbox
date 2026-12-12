@@ -9,6 +9,7 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use MarkupCarve\Carve\Carve;
 use MarkupCarve\Carve\Diagnostics\Diagnostic;
+use MarkupCarve\Carve\Diagnostics\Severity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Sandbox\Controller\CarveController;
@@ -1530,6 +1531,22 @@ class CarveControllerTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	public function testConvertRoundtripHeadingUsesPlaygroundIds(): void {
+		$this->post(['plugin' => 'Sandbox', 'controller' => 'Carve', 'action' => 'convertRoundtrip'], [
+			'carve' => "= Release check\n",
+		]);
+
+		$this->assertResponseCode(200);
+		$response = json_decode((string)$this->_response->getBody(), true);
+		$this->assertStringContainsString('id="release-check"', $response['html1']);
+		$this->assertTrue($response['exports']['roundtrip']['carveStable']);
+		$this->assertSame("= Release check\n", $response['exports']['roundtrip']['carve']);
+		$this->assertStringContainsString('{#release-check}', $response['exports']['plain']['carve']);
+	}
+
+	/**
+	 * @return void
+	 */
 	public function testConvertRoundtripMarkdownHasNoCarrierFormat(): void {
 		$this->post(['plugin' => 'Sandbox', 'controller' => 'Carve', 'action' => 'convertRoundtrip'], [
 			'carve' => "::: aside\nBoxed.\n:::",
@@ -2042,7 +2059,7 @@ class CarveControllerTest extends TestCase {
 		$response = json_decode((string)$this->_response->getBody(), true);
 		$this->assertNull($response['error']);
 		$this->assertStringContainsString('"type": "thematic_break"', $response['json']);
-		$this->assertStringContainsString('"astVersion": "2.0"', $response['json']);
+		$this->assertStringContainsString('"astVersion": "3.0"', $response['json']);
 		$this->assertTrue($response['stable']);
 	}
 
@@ -2056,6 +2073,7 @@ class CarveControllerTest extends TestCase {
 		$this->assertNoRedirect();
 		// Level 0 is core; Level 3 is the host extension rendering nested disclosures.
 		$this->assertResponseContains('<div class="tree">');
+		$this->assertResponseContains('class="tree collapsible');
 		$this->assertResponseContains('<details open><summary>');
 		$this->assertResponseNotContains('Error:');
 	}
@@ -2166,7 +2184,7 @@ class CarveControllerTest extends TestCase {
 	public function testExampleSourceIsValidCarve(string $name, string $source): void {
 		$errors = array_filter(
 			Carve::lint($source),
-			fn (Diagnostic $finding): bool => $finding->severity === 'error',
+			fn (Diagnostic $finding): bool => $finding->severity === Severity::Error,
 		);
 		$this->assertSame([], array_map(fn (Diagnostic $finding): string => $finding->code . ': ' . $finding->message, array_values($errors)), $name);
 		$this->assertSame(rtrim($source, "\n") . "\n", Carve::format($source), $name . ' is not canonical');
