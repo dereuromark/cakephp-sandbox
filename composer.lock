@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d15b613e277b8a062665e033681281a",
+    "content-hash": "6622471db0fc68904466c3ebdd95c994",
     "packages": [
         {
             "name": "brick/math",
@@ -5942,21 +5942,21 @@
         },
         {
             "name": "markup-carve/cakephp-carve",
-            "version": "dev-main",
+            "version": "dev-fix/carve-php-0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/markup-carve/cakephp-carve.git",
-                "reference": "f24d5ee435b09e09bc308a9d2c9d481b1fbe50bf"
+                "reference": "1bcd8fde18e5356aac1e34e0b5c32dc8bf18893b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/markup-carve/cakephp-carve/zipball/f24d5ee435b09e09bc308a9d2c9d481b1fbe50bf",
-                "reference": "f24d5ee435b09e09bc308a9d2c9d481b1fbe50bf",
+                "url": "https://api.github.com/repos/markup-carve/cakephp-carve/zipball/1bcd8fde18e5356aac1e34e0b5c32dc8bf18893b",
+                "reference": "1bcd8fde18e5356aac1e34e0b5c32dc8bf18893b",
                 "shasum": ""
             },
             "require": {
                 "cakephp/cakephp": "^5.2",
-                "markup-carve/carve-php": "^0.2.0",
+                "markup-carve/carve-php": "dev-release/0.2.1-cut as 0.2.1",
                 "php": "^8.2"
             },
             "require-dev": {
@@ -5973,7 +5973,6 @@
                 "php-collective/djot": "Required for Djot import (carve convert --from djot)",
                 "symfony/yaml": "Parses YAML frontmatter for RenderedCarve::meta() and CarveView"
             },
-            "default-branch": true,
             "type": "cakephp-plugin",
             "autoload": {
                 "psr-4": {
@@ -6009,8 +6008,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T18:38:51+00:00",
-            "published-time": "2026-12-04T18:38:57+00:00"
+            "time": "2026-12-12T11:54:22+00:00"
         },
         {
             "name": "markup-carve/carve-php",
