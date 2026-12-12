@@ -9,6 +9,7 @@ use Cake\TestSuite\IntegrationTestTrait;
 use Cake\TestSuite\TestCase;
 use MarkupCarve\Carve\Carve;
 use MarkupCarve\Carve\Diagnostics\Diagnostic;
+use MarkupCarve\Carve\Diagnostics\Severity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Sandbox\Controller\CarveController;
@@ -2183,7 +2184,7 @@ class CarveControllerTest extends TestCase {
 	public function testExampleSourceIsValidCarve(string $name, string $source): void {
 		$errors = array_filter(
 			Carve::lint($source),
-			fn (Diagnostic $finding): bool => $finding->severity === 'error',
+			fn (Diagnostic $finding): bool => $finding->severity === Severity::Error,
 		);
 		$this->assertSame([], array_map(fn (Diagnostic $finding): string => $finding->code . ': ' . $finding->message, array_values($errors)), $name);
 		$this->assertSame(rtrim($source, "\n") . "\n", Carve::format($source), $name . ' is not canonical');
