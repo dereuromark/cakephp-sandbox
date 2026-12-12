@@ -1530,6 +1530,22 @@ class CarveControllerTest extends TestCase {
 	/**
 	 * @return void
 	 */
+	public function testConvertRoundtripHeadingUsesPlaygroundIds(): void {
+		$this->post(['plugin' => 'Sandbox', 'controller' => 'Carve', 'action' => 'convertRoundtrip'], [
+			'carve' => "= Release check\n",
+		]);
+
+		$this->assertResponseCode(200);
+		$response = json_decode((string)$this->_response->getBody(), true);
+		$this->assertStringContainsString('id="release-check"', $response['html1']);
+		$this->assertTrue($response['exports']['roundtrip']['carveStable']);
+		$this->assertSame("= Release check\n", $response['exports']['roundtrip']['carve']);
+		$this->assertStringContainsString('{#release-check}', $response['exports']['plain']['carve']);
+	}
+
+	/**
+	 * @return void
+	 */
 	public function testConvertRoundtripMarkdownHasNoCarrierFormat(): void {
 		$this->post(['plugin' => 'Sandbox', 'controller' => 'Carve', 'action' => 'convertRoundtrip'], [
 			'carve' => "::: aside\nBoxed.\n:::",

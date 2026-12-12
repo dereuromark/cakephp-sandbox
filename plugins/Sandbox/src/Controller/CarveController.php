@@ -2350,14 +2350,14 @@ CARVE,
 		if ($carve) {
 			try {
 				$t = microtime(true);
-				$rawHtml1 = Carve::render($carve);
+				$rawHtml1 = Carve::render($carve, new CarveOptions(headingIds: HeadingIds::AsciiLower));
 				$result['msToHtml'] = round((microtime(true) - $t) * 1000, 2);
 
 				$t = microtime(true);
 				$carve2 = Carve::importDocument($rawHtml1)->source;
 				$result['msToCarve'] = round((microtime(true) - $t) * 1000, 2);
 
-				$rawHtml2 = Carve::render($carve2);
+				$rawHtml2 = Carve::render($carve2, new CarveOptions(headingIds: HeadingIds::AsciiLower));
 
 				$result['html1'] = $this->sanitizeHtml($rawHtml1);
 				$result['carve2'] = $carve2;
@@ -2394,7 +2394,7 @@ CARVE,
 			$exported = (new MarkdownExporter())->export(Carve::parse($carve))->output;
 			$back = Carve::importDocument($exported, new CarveOptions(), new PhpImport(ImportFormat::Gfm))->source;
 		} else {
-			$exported = Carve::render($carve, new CarveOptions(roundtrip: $carry));
+			$exported = Carve::render($carve, new CarveOptions(roundtrip: $carry, headingIds: HeadingIds::AsciiLower));
 			$back = Carve::importDocument($exported)->source;
 		}
 
@@ -2457,7 +2457,7 @@ CARVE,
 				}
 
 				$start = microtime(true);
-				// A stored 1.x tree (0.1 engines) is migrated first; a 2.0 tree passes through.
+				// Stored 1.x and 2.x trees are migrated to AST 3.0.
 				$document = Carve::migrateTree($tree)->tree;
 				$result['ms'] = round((microtime(true) - $start) * 1000, 2);
 				$result['html'] = $this->sanitizeHtml(Carve::render($document));

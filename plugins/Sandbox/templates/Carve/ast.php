@@ -27,23 +27,91 @@ CARVE;
 
 $defaultTree = <<<'JSON'
 {
-  "type": "document",
-  "astVersion": "2.0",
-  "children": [
-    {
-      "type": "heading",
-      "level": 2,
-      "children": [{ "type": "text", "value": "Pasted from another engine" }]
-    },
-    {
-      "type": "paragraph",
-      "children": [
-        { "type": "text", "value": "Field names are pinned by " },
-        { "type": "code", "value": "AST 2.0" },
-        { "type": "text", "value": "." }
-      ]
-    }
-  ]
+    "astVersion": "3.0",
+    "children": [
+        {
+            "children": [
+                {
+                    "pos": {
+                        "endColumn": 29,
+                        "endLine": 1,
+                        "endOffset": 28,
+                        "startColumn": 3,
+                        "startLine": 1,
+                        "startOffset": 2
+                    },
+                    "type": "text",
+                    "value": "Pasted from another engine"
+                }
+            ],
+            "generatedId": "Pasted-from-another-engine",
+            "level": 1,
+            "pos": {
+                "endColumn": 29,
+                "endLine": 1,
+                "endOffset": 28,
+                "startColumn": 1,
+                "startLine": 1,
+                "startOffset": 0
+            },
+            "type": "heading"
+        },
+        {
+            "children": [
+                {
+                    "pos": {
+                        "endColumn": 27,
+                        "endLine": 3,
+                        "endOffset": 56,
+                        "startColumn": 1,
+                        "startLine": 3,
+                        "startOffset": 30
+                    },
+                    "type": "text",
+                    "value": "Field names are pinned by "
+                },
+                {
+                    "pos": {
+                        "endColumn": 36,
+                        "endLine": 3,
+                        "endOffset": 65,
+                        "startColumn": 27,
+                        "startLine": 3,
+                        "startOffset": 56
+                    },
+                    "type": "code",
+                    "value": "AST 3.0"
+                },
+                {
+                    "pos": {
+                        "endColumn": 37,
+                        "endLine": 3,
+                        "endOffset": 66,
+                        "startColumn": 36,
+                        "startLine": 3,
+                        "startOffset": 65
+                    },
+                    "type": "text",
+                    "value": "."
+                }
+            ],
+            "pos": {
+                "endColumn": 37,
+                "endLine": 3,
+                "endOffset": 66,
+                "startColumn": 1,
+                "startLine": 3,
+                "startOffset": 30
+            },
+            "type": "paragraph"
+        }
+    ],
+    "srcByteLength": 67,
+    "stages": [
+        "referenceResolution",
+        "tableAlignment"
+    ],
+    "type": "document"
 }
 JSON;
 ?>
@@ -106,7 +174,7 @@ JSON;
 
 <h4>AST <i class="bi bi-arrow-right"></i> rendered</h4>
 <p class="text-muted small">
-	The reverse direction: paste a 2.0 tree from any engine (or a 1.x tree, which is migrated)
+	The reverse direction: paste a 3.0 tree from any engine (or a 1.x or 2.x tree, which is migrated)
 	and render it through the same formats as source. Edit the JSON below - break a field name
 	and watch the decoder refuse it rather than guess.
 </p>
