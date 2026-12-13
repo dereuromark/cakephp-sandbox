@@ -148,7 +148,8 @@
 			"bin/cake migrations migrate -p Translate --no-lock"
 		],
 		"assets": [
-			"npm i --from-lockfile",
+			"npm ci --prefer-offline",
+			"mkdir -p webroot/assets webroot/css/ccss plugins/Sandbox/webroot/js/tiptap plugins/Sandbox/webroot/css/carve",
 			"cp -R node_modules/* webroot/assets/",
 			"cp -R webroot/assets/@fortawesome/fontawesome-free/webfonts webroot/css/",
 			"cp -R webroot/assets/@fortawesome/fontawesome-free/webfonts webroot/css/ccss/",
