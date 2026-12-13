@@ -246,7 +246,7 @@ $this->end();
 			<li class="nav-item"><button class="nav-link" data-tab="htmlsource">HTML Source</button></li>
 			<li class="nav-item"><button class="nav-link" data-tab="json">Document JSON</button></li>
 		</ul>
-		<div class="d-flex align-items-center gap-2">
+		<div class="d-flex flex-wrap align-items-center gap-2">
 			<button type="button" class="btn btn-sm btn-outline-secondary" id="save-json">Save JSON</button>
 			<button type="button" class="btn btn-sm btn-outline-secondary" id="load-json">Load JSON</button>
 			<button type="button" class="btn btn-sm btn-outline-primary" id="export-pdf" <?= $pdfExportAvailable ? '' : 'disabled title="PDF export requires a local sandbox with CARVE_PDF_BIN configured"' ?>>Export PDF</button>

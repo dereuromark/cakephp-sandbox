@@ -107,6 +107,16 @@ ul.side-nav li a.active {
 	border-color: #e7e7e7;
 }
 
+@media (max-width: 575.98px) {
+	.bd-navbar .navbar-nav {
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+	.bd-navbar .nav-link {
+		white-space: nowrap;
+	}
+}
+
 .well {
 	position: relative;
 	display: -ms-flexbox;
