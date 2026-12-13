@@ -71,6 +71,27 @@ class CarveControllerTest extends TestCase {
 	}
 
 	/**
+	 * Published 0.2.1 examples retain their semantic attributes after sanitizing.
+	 *
+	 * @return void
+	 */
+	public function testSanitizeHtmlKeepsPublishedCarveAttributes(): void {
+		$controller = new CarveController(new ServerRequest());
+		$sanitize = new ReflectionMethod($controller, 'sanitizeHtml');
+		$cases = [
+			['- [x] Done', '<li data-task-state="x" class="task" style="list-style:none;">'],
+			["{align=center}\nText.", '<p style="text-align:center;">'],
+			["{align=center}\n::: |\nA line.\n:::", '<div class="line-block" style="text-align:center;">'],
+			["{:de}\n![Bild](bild.png)", 'lang="de"'],
+			["# Café\n\nSee </#Café>.", '<section id="Café">'],
+		];
+		foreach ($cases as [$source, $expected]) {
+			$html = $sanitize->invoke($controller, Carve::render($source));
+			$this->assertStringContainsString($expected, $html, $source);
+		}
+	}
+
+	/**
 	 * @return void
 	 */
 	public function testConvertPreservesLanguageDiffContract(): void {
