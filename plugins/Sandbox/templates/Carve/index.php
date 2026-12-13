@@ -234,10 +234,10 @@ CARVE;
 <p>
 	<a href="https://github.com/markup-carve/carve-php" target="_blank">[Carve-PHP<?php if ($carveVersion) { ?> <?= h($carveVersion) ?><?php } ?>]</a> converts
 	<a href="https://github.com/markup-carve/carve" target="_blank">Carve</a> markup to HTML.
-	Edit on the left, see the result on the right.
+	Edit the source and see the result <span class="d-none d-md-inline">on the right</span><span class="d-md-none">below</span>.
 </p>
 
-<div class="row mb-2 align-items-center">
+<div class="row gy-2 mb-2 align-items-center">
 	<div class="col-auto">
 		<label class="form-label small mb-0 me-1">Profile:</label>
 		<select class="form-select form-select-sm d-inline-block w-auto" id="opt-profile" title="Profile restricts which features are allowed">
@@ -271,7 +271,7 @@ CARVE;
 		</div>
 	</div>
 </div>
-<div class="row mb-2 align-items-center">
+<div class="row gy-2 mb-2 align-items-center">
 	<div class="col-auto">
 		<div class="form-check form-check-inline">
 			<input class="form-check-input" type="checkbox" id="opt-warnings">
@@ -357,9 +357,9 @@ CARVE;
 				<button type="button" class="btn btn-outline-secondary" data-block="***\n" title="Horizontal rule"><i class="bi bi-hr"></i></button>
 				<button type="button" class="btn btn-outline-secondary" data-block="::: note\n\n:::\n" data-cursor="-5" title="Admonition (note / tip / warning / ...)"><i class="bi bi-info-square"></i></button>
 			</div>
-			<div class="d-flex ms-auto me-1">
+			<div class="d-flex ms-auto me-1" id="toolbar-format">
 				<!-- Fixed-width slot: showing or clearing the hint never moves the buttons. -->
-				<span class="small text-muted text-end text-truncate align-self-center me-2" id="format-hint" aria-live="polite" style="width: 12rem;"></span>
+				<span class="small text-muted text-end text-truncate align-self-center me-2" id="format-hint" aria-live="polite"></span>
 				<div class="btn-group btn-group-sm" role="group">
 					<button type="button" class="btn btn-outline-secondary" id="btn-format" title="Format: rewrite the source as canonical Carve (Ctrl+Z undoes it)"><i class="bi bi-magic"></i> Format</button>
 					<input type="checkbox" class="btn-check" id="opt-align-tables" autocomplete="off">
@@ -386,6 +386,31 @@ CARVE;
 }
 .carve-cm {
 	height: 30rem;
+}
+#format-hint {
+	width: 12rem;
+}
+#toolbar-more {
+	flex-wrap: wrap;
+}
+#toolbar-more > .btn {
+	flex-grow: 0;
+}
+@media (max-width: 767.98px) {
+	/* The hint gets its own line, so it takes no width from the buttons. */
+	#toolbar-format {
+		display: contents !important;
+	}
+	#toolbar-format > .btn-group {
+		margin-right: 0.25rem;
+	}
+	#format-hint {
+		order: 1;
+		width: 100%;
+	}
+	#carve-workspace > .col-md-6 + .col-md-6 {
+		margin-top: 0.75rem;
+	}
 }
 /* Line numbers go into the page margin where the container leaves one. */
 @media (min-width: 1400px) {
@@ -429,6 +454,9 @@ CARVE;
 }
 body.carve-fullscreen-open {
 	overflow: hidden;
+}
+body.carve-fullscreen-open #feedbackit-slideout {
+	display: none !important; /* shown through an inline style */
 }
 /* Cursor-follow highlight + click-to-jump affordance (scroll-sync anchors) */
 #output-rendered [data-source-line] {

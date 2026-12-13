@@ -5,6 +5,10 @@
 
 $action = $this->request->getParam('action');
 ?>
+<button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2 mb-3 d-sm-none" data-bs-toggle="collapse" data-bs-target="#carve-nav" aria-expanded="false" aria-controls="carve-nav">
+	<i class="bi bi-list"></i> <?= __('Carve pages') ?>
+</button>
+<div class="collapse d-sm-block" id="carve-nav">
 <ul class="side-nav nav nav-pills nav-stacked flex-column">
 	<li class="heading"><?= __('Editors') ?></li>
 	<li class="nav-item"><?= $this->Html->link('Carve Playground', ['action' => 'index'], ['class' => 'nav-link' . ($action === 'index' ? ' active' : '')]) ?></li>
@@ -42,3 +46,4 @@ $action = $this->request->getParam('action');
 	<li class="nav-item"><?= $this->Html->link('Carve-PHP', 'https://github.com/markup-carve/carve-php', ['target' => '_blank', 'class' => 'nav-link']) ?></li>
 	<li class="nav-item"><?= $this->Html->link('Carve Spec', 'https://github.com/markup-carve/carve', ['target' => '_blank', 'class' => 'nav-link']) ?></li>
 </ul>
+</div>
