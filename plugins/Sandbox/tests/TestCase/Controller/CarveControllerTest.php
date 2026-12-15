@@ -369,11 +369,11 @@ class CarveControllerTest extends TestCase {
 
 		$response = json_decode((string)$this->_response->getBody(), true);
 		$this->assertNull($response['error']);
-		$this->assertStringContainsString('<thead>', $response['html']);
+		$this->assertStringContainsString('<thead data-source-line="2">', $response['html']);
 		// Since carve-php#1503 every table section writes one row per line, so the
 		// footer row sits on its own line inside `<tfoot>` like a `<tbody>` row.
-		$this->assertStringContainsString('<tfoot>', $response['html']);
-		$this->assertStringContainsString('<tr><td style="text-align:left;">Total</td>', $response['html']);
+		$this->assertStringContainsString('<tfoot data-source-line="4">', $response['html']);
+		$this->assertStringContainsString('<tr data-source-line="4"><td style="text-align:left;">Total</td>', $response['html']);
 		$this->assertStringContainsString('Total', $response['html']);
 	}
 
