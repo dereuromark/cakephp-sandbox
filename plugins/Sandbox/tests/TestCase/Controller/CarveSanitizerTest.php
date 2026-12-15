@@ -12,6 +12,21 @@ class CarveSanitizerTest extends TestCase {
 	use IntegrationTestTrait;
 
 	/**
+	 * @return void
+	 */
+	public function testTableSourceLines(): void {
+		$this->post(['plugin' => 'Sandbox', 'controller' => 'Carve', 'action' => 'convert'], [
+			'carve' => "{footer-rows=1}\n|= Item |\n| Tea |\n| Total |\n",
+		]);
+		$this->assertResponseCode(200);
+		$html = json_decode((string)$this->_response->getBody(), true)['html'];
+		foreach (['thead' => 2, 'tbody' => 3, 'tfoot' => 4] as $tag => $line) {
+			$this->assertStringContainsString('<' . $tag . ' data-source-line="' . $line . '">', $html);
+			$this->assertStringContainsString('<tr data-source-line="' . $line . '">', $html);
+		}
+	}
+
+	/**
 	 * @return array<string, array{string, string, list<string>}>
 	 */
 	public static function generatedAttributeProvider(): array {
