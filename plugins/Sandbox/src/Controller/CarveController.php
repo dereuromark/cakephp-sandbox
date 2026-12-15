@@ -2667,8 +2667,8 @@ CARVE,
 		$config = HTMLPurifier_Config::createDefault();
 		$config->set('Cache.DefinitionImpl', null);
 		$config->set('HTML.DefinitionID', 'carve-sandbox');
-		$config->set('HTML.DefinitionRev', 19);
-		$config->set('HTML.Allowed', 'p[class|id|lang|style|data-source-line],br[class|id],strong[class|id|title],em[class|id],u[class|id],s[class|id],del[class|id],ins[class|id],mark[class|id],sub[class|id],sup[class|id|data-carve-footnote-label],b[class|id],a[href|title|class|id|target|rel|data-username|aria-label|role|download],img[src|alt|title|lang|loading|decoding|class|id|data-source-line],ul[class|id|data-source-line],ol[start|type|class|id|data-source-line|reversed|data-delim],li[class|id|style|value|title|data-source-line|data-task-state],dl[class|id|data-source-line],dt[class|id|data-source-line],dd[class|id|data-source-line],blockquote[class|id|lang|data-source-line],pre[class|id|title|data-source-line],code[class|id],aside[class|id|title|role|aria-label|aria-labelledby|data-source-line],h1[class|id|title|data-source-line],h2[class|id|title|data-source-line],h3[class|id|title|data-source-line],h4[class|id|title|data-source-line],h5[class|id|title|data-source-line],h6[class|id|title|data-source-line],table[class|id|data-source-line],caption[class|id],thead[class|id],tbody[class|id],tfoot[class|id],colgroup[class|id],col[span|style|class|id],tr[class|id],th[align|colspan|rowspan|scope|style|class|id],td[align|colspan|rowspan|scope|style|class|id],hr[class|id|data-source-line],div[class|id|style|role|aria-labelledby|hidden|data-source-line],span[class|id|style|lang|title|role|aria-label],section[class|id|role|aria-label|aria-labelledby|data-source-line],nav[class|id|data-source-line],input[type|name|id|checked|disabled|class|aria-label],label[for|class|id],button[role|id|class|tabindex|aria-selected|aria-controls],details[class|id|open|data-source-line],summary[class|id],figure[class|id|data-source-line],figcaption[class|id],kbd[class|id],dfn[class|id],samp[class|id],var[class|id],cite[class|id],abbr[title|class|id],time[datetime|class|id]');
+		$config->set('HTML.DefinitionRev', 20);
+		$config->set('HTML.Allowed', 'p[class|id|lang|style|data-source-line],br[class|id],strong[class|id|title],em[class|id],u[class|id],s[class|id],del[data-author|class|id],ins[data-author|class|id],mark[class|id],sub[class|id],sup[class|id|data-carve-footnote-label],b[data-callout|class|id],a[data-wikilink|data-cite-key|href|title|class|id|target|rel|data-username|aria-label|role|download],img[src|alt|title|lang|loading|decoding|class|id|data-source-line],ul[class|id|data-source-line],ol[start|type|class|id|data-source-line|reversed|data-delim],li[class|id|style|value|title|data-source-line|data-task-state],dl[class|id|data-source-line],dt[class|id|data-source-line],dd[class|id|data-source-line],blockquote[class|id|lang|data-source-line],pre[role|aria-label|class|id|title|data-source-line],code[class|id],aside[class|id|title|role|aria-label|aria-labelledby|data-source-line],h1[class|id|title|data-source-line],h2[class|id|title|data-source-line],h3[class|id|title|data-source-line],h4[class|id|title|data-source-line],h5[class|id|title|data-source-line],h6[class|id|title|data-source-line],table[class|id|data-source-line],caption[class|id],thead[class|id],tbody[class|id],tfoot[class|id],colgroup[class|id],col[span|style|class|id],tr[class|id],th[align|colspan|rowspan|scope|style|class|id],td[align|colspan|rowspan|scope|style|class|id],hr[class|id|data-source-line],div[aria-label|class|id|style|role|aria-labelledby|hidden|data-source-line],span[data-author|data-datetime|data-cite-mode|class|id|style|lang|title|role|aria-label],section[class|id|role|aria-label|aria-labelledby|data-source-line],nav[class|id|data-source-line],input[type|name|id|checked|disabled|class|aria-label],label[for|class|id],button[type|role|id|class|tabindex|aria-selected|aria-controls],details[class|id|open|data-source-line],summary[class|id],figure[class|id|data-source-line],figcaption[class|id],kbd[class|id],dfn[class|id],samp[class|id],var[class|id],cite[class|id],abbr[title|class|id],time[datetime|class|id]');
 		// background-color is needed for the ColorSwatch extension's chip; the
 		// value is validated as a CSS color by HTMLPurifier, so it cannot inject.
 		// background + color additionally cover the {contrast} label variant
@@ -2716,57 +2716,60 @@ CARVE,
 		$def = $config->maybeGetRawHTMLDefinition();
 		if ($def !== null) {
 			$def->addElement('mark', 'Inline', 'Inline', 'Common');
-			$def->addElement('section', 'Block', 'Flow', 'Common');
-			$def->addElement('figure', 'Block', 'Flow', 'Common');
-			$def->addElement('figcaption', 'Block', 'Flow', 'Common');
-			$def->addElement('nav', 'Block', 'Flow', 'Common');
-			$def->addElement('aside', 'Block', 'Flow', 'Common');
+			foreach (['section', 'figure', 'figcaption', 'nav', 'aside'] as $block) {
+				$def->addElement($block, 'Block', 'Flow', 'Common');
+			}
 			$def->addElement('details', 'Block', 'Flow', 'Common', ['open' => 'Bool']);
 			$def->addElement('summary', 'Block', 'Inline', 'Common');
 			$def->addElement('button', 'Inline', 'Inline', 'Common', [
 				'role' => 'Text',
-				'tabindex' => 'Number',
+				'type' => 'Enum#button',
+				'tabindex' => 'Enum#-1,0',
 				'aria-selected' => 'Enum#true,false',
 				// Text, not ID: HTMLPurifier treats an ID-typed attr as an id
 				// definition, so an ID-typed aria-controls would mark the panel's
 				// real id as a duplicate and strip it, breaking the tab wiring.
 				'aria-controls' => 'Text',
 			]);
-			$def->addAttribute('a', 'data-username', 'Text');
-			$def->addAttribute('a', 'aria-label', 'Text');
-			$def->addAttribute('a', 'role', 'Text');
+			foreach (['data-username', 'data-wikilink', 'data-cite-key'] as $attribute) {
+				$def->addAttribute('a', $attribute, 'Text');
+			}
 			// Boolean attrs carried through from bare-word carve attributes;
 			// HTMLPurifier's HTML4 base does not define these HTML5 booleans.
 			$def->addAttribute('a', 'download', 'Bool');
 			$def->addAttribute('ol', 'reversed', 'Bool');
 			// Scroll-sync anchors: the converter stamps blocks with
 			// data-source-line (sourceLines: true); keep it through purification.
-			$sourceLineElements = [
+			foreach ([
 				'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li',
 				'dl', 'dt', 'dd', 'blockquote', 'pre', 'div', 'table', 'hr',
 				'section', 'figure', 'details', 'nav', 'aside', 'img',
-			];
-			foreach ($sourceLineElements as $element) {
+			] as $element) {
 				$def->addAttribute($element, 'data-source-line', 'Number');
 			}
 			$def->addAttribute('img', 'loading', 'Enum#lazy,eager,auto');
 			$def->addAttribute('img', 'decoding', 'Enum#async,sync,auto');
-			$def->addAttribute('div', 'role', 'Text');
-			$def->addAttribute('div', 'aria-labelledby', 'Text');
+			foreach (['a', 'aside', 'section', 'span', 'div'] as $element) {
+				$def->addAttribute($element, 'role', 'Text');
+			}
+			$def->addAttribute('pre', 'role', 'Enum#img');
 			$def->addAttribute('div', 'hidden', 'Bool');
-			$def->addAttribute('section', 'role', 'Text');
 			// Engine-emitted state and accessibility attributes: task states drive
 			// the carve-css task boxes, the rest name landmarks and checkboxes.
 			$def->addAttribute('li', 'data-task-state', 'Enum#x,/,!,_,-,>,?');
 			$def->addAttribute('ol', 'data-delim', 'Enum#),.');
 			$def->addAttribute('sup', 'data-carve-footnote-label', 'Text');
-			$def->addAttribute('span', 'role', 'Text');
-			$def->addAttribute('span', 'aria-label', 'Text');
-			foreach (['aside', 'section'] as $landmark) {
-				$def->addAttribute($landmark, 'aria-label', 'Text');
+			foreach (['ins', 'del', 'span'] as $revision) {
+				$def->addAttribute($revision, 'data-author', 'Text');
+			}
+			$def->addAttribute('span', 'data-datetime', 'Text');
+			$def->addAttribute('span', 'data-cite-mode', 'Enum#integral');
+			foreach (['a', 'pre', 'span', 'aside', 'section', 'div'] as $element) {
+				$def->addAttribute($element, 'aria-label', 'Text');
+			}
+			foreach (['aside', 'section', 'div'] as $landmark) {
 				$def->addAttribute($landmark, 'aria-labelledby', 'Text');
 			}
-			$def->addAttribute('aside', 'role', 'Text');
 			// A row fully covered by rowspans renders as an empty <tr>; the HTML4
 			// content model requires a cell, so purification would drop the row
 			// and shift every span below it.
@@ -2774,9 +2777,7 @@ CARVE,
 			$def->addElement('samp', 'Inline', 'Inline', 'Common');
 			$def->addElement('var', 'Inline', 'Inline', 'Common');
 			// Core semantic span: [now]{time="2026-01-01"} renders <time datetime>.
-			$def->addElement('time', 'Inline', 'Inline', 'Common', [
-				'datetime' => 'Text',
-			]);
+			$def->addElement('time', 'Inline', 'Inline', 'Common', ['datetime' => 'Text']);
 			$def->addElement('input', 'Inline', 'Empty', 'Common', [
 				'type' => 'Enum#checkbox,radio',
 				'name' => 'Text',
@@ -2784,9 +2785,7 @@ CARVE,
 				'disabled' => 'Bool',
 				'aria-label' => 'Text',
 			]);
-			$def->addElement('label', 'Inline', 'Inline', 'Common', [
-				'for' => 'CDATA',
-			]);
+			$def->addElement('label', 'Inline', 'Inline', 'Common', ['for' => 'CDATA']);
 			// CodeCallouts: the bound explanation list is an <ol class="callouts">
 			// of <li value="N">; the per-item value drives the CSS number bubble.
 			$def->addAttribute('li', 'value', 'Number');
