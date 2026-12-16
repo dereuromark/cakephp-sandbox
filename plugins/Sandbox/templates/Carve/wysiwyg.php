@@ -355,7 +355,9 @@ function serializeForOutput() {
 	} catch (error) {
 		if (!(error instanceof engine.CarveWriteError)) throw error;
 
-		return { carve: engine.writeWithDiagnostics(proseMirrorToTree(editor.getJSON())).source, diagnostics: error.diagnostics };
+		const { source, diagnostics } = engine.writeWithDiagnostics(proseMirrorToTree(editor.getJSON()));
+
+		return { carve: source, diagnostics };
 	}
 }
 
