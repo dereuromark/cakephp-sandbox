@@ -1,6 +1,6 @@
-# carve-pdf main (Carve 0.2 engines); no 0.2 tag exists yet, so the archive is pinned by commit.
-ARG CARVE_PDF_REF=863b52ff3f5aae150acfcf257fce32b2b82a6fc9
-ARG CARVE_PDF_SHA256=02a15347f1d2c5bf987ad3f2bcc011e2573cb6dd2511f239df1f9bec8d347428
+# carve-pdf 0.2.2, pinned by commit.
+ARG CARVE_PDF_REF=ea4ec1d2dd27fb979a5866e5b5bdcec5c42f418f
+ARG CARVE_PDF_SHA256=96168c9a5f4f6bb9b8755980d32e15fe9cfb4458dd2ef59c418a1f288c52a140
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends chromium python3-websocket \
