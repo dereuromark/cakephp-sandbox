@@ -228,38 +228,10 @@ $carve = (new ProseMirrorToCarve())-&gt;convert($editorJson);  // editor.getJSON
 })();
 <?php $this->Html->scriptEnd(); ?>
 
-<script type="importmap">
-{
-	"imports": {
-		"@tiptap/core": "https://esm.sh/@tiptap/core@3.32.0",
-		"@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.32.0",
-		"@tiptap/extension-code": "https://esm.sh/@tiptap/extension-code@3.32.0",
-		"@tiptap/extension-code-block": "https://esm.sh/@tiptap/extension-code-block@3.32.0",
-		"@tiptap/extension-highlight": "https://esm.sh/@tiptap/extension-highlight@3.32.0",
-		"@tiptap/extension-subscript": "https://esm.sh/@tiptap/extension-subscript@3.32.0",
-		"@tiptap/extension-superscript": "https://esm.sh/@tiptap/extension-superscript@3.32.0",
-		"@tiptap/extension-underline": "https://esm.sh/@tiptap/extension-underline@3.32.0",
-		"@tiptap/extension-link": "https://esm.sh/@tiptap/extension-link@3.32.0",
-		"@tiptap/extension-image": "https://esm.sh/@tiptap/extension-image@3.32.0",
-		"@tiptap/extension-table": "https://esm.sh/@tiptap/extension-table@3.32.0",
-		"@tiptap/extension-table-row": "https://esm.sh/@tiptap/extension-table-row@3.32.0",
-		"@tiptap/extension-table-cell": "https://esm.sh/@tiptap/extension-table-cell@3.32.0",
-		"@tiptap/extension-table-header": "https://esm.sh/@tiptap/extension-table-header@3.32.0",
-		"@tiptap/extension-task-list": "https://esm.sh/@tiptap/extension-task-list@3.32.0",
-		"@tiptap/extension-task-item": "https://esm.sh/@tiptap/extension-task-item@3.32.0",
-		"@tiptap/extension-bullet-list": "https://esm.sh/@tiptap/extension-bullet-list@3.32.0",
-		"@tiptap/extension-list-item": "https://esm.sh/@tiptap/extension-list-item@3.32.0",
-		"@tiptap/extension-hard-break": "https://esm.sh/@tiptap/extension-hard-break@3.32.0",
-		"@tiptap/extension-heading": "https://esm.sh/@tiptap/extension-heading@3.32.0",
-		"@tiptap/extension-ordered-list": "https://esm.sh/@tiptap/extension-ordered-list@3.32.0",
-		"@markup-carve/carve-grammars/tiptap": "https://esm.sh/gh/markup-carve/carve-grammars@3121599/tiptap/index.js?external=@tiptap/core,@tiptap/starter-kit,@tiptap/extension-code,@tiptap/extension-code-block,@tiptap/extension-highlight,@tiptap/extension-subscript,@tiptap/extension-superscript,@tiptap/extension-underline,@tiptap/extension-link,@tiptap/extension-image,@tiptap/extension-table,@tiptap/extension-table-row,@tiptap/extension-table-cell,@tiptap/extension-table-header,@tiptap/extension-task-list,@tiptap/extension-task-item,@tiptap/extension-bullet-list,@tiptap/extension-list-item,@tiptap/extension-ordered-list"
-	}
-}
-</script>
-
+<?= $this->Html->script('Sandbox.carve-wysiwyg.min.js', ['timestamp' => 'force']) ?>
 <script type="module">
 // The editor is a nice-to-have: it proves the server JSON loads unmodified. A
-// CDN hiccup must not take the rest of the page down with it, so the mount is
+// missing bundle must not take the rest of the page down with it, so the mount is
 // guarded and reports its own failure.
 const status = document.getElementById('editor-status');
 const saved = document.getElementById('carve-saved');
@@ -280,8 +252,7 @@ function save(editor) {
 }
 
 try {
-	const { Editor } = await import('@tiptap/core');
-	const { CarveKit } = await import('@markup-carve/carve-grammars/tiptap');
+	const { Editor, CarveKit } = window.CarveWysiwyg;
 
 	let saveTimer;
 	const editor = new Editor({

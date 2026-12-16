@@ -257,6 +257,7 @@ $this->end();
 			<button type="button" class="btn btn-sm btn-outline-secondary" id="copy-btn"><i class="bi bi-clipboard"></i> Copy</button>
 		</div>
 	</div>
+	<div class="alert alert-warning small m-2 d-none" id="output-notice" role="status"></div>
 	<div class="output-content source" id="output-carve"><span class="text-muted">Start typing above...</span></div>
 	<div class="output-content preview-render carve carve-rendered d-none" id="output-html"></div>
 	<div class="output-content source d-none" id="output-html-source"></div>
@@ -267,42 +268,12 @@ $this->end();
 </div>
 
 <?= $this->Html->script('carve-js.min.js', ['timestamp' => 'force']) ?>
-<script type="importmap">
-{
-	"imports": {
-		"@tiptap/core": "https://esm.sh/@tiptap/core@3.32.0",
-		"@tiptap/starter-kit": "https://esm.sh/@tiptap/starter-kit@3.32.0",
-		"@tiptap/extension-code": "https://esm.sh/@tiptap/extension-code@3.32.0",
-		"@tiptap/extension-code-block": "https://esm.sh/@tiptap/extension-code-block@3.32.0",
-		"@tiptap/extension-highlight": "https://esm.sh/@tiptap/extension-highlight@3.32.0",
-		"@tiptap/extension-subscript": "https://esm.sh/@tiptap/extension-subscript@3.32.0",
-		"@tiptap/extension-superscript": "https://esm.sh/@tiptap/extension-superscript@3.32.0",
-		"@tiptap/extension-underline": "https://esm.sh/@tiptap/extension-underline@3.32.0",
-		"@tiptap/extension-link": "https://esm.sh/@tiptap/extension-link@3.32.0",
-		"@tiptap/extension-placeholder": "https://esm.sh/@tiptap/extension-placeholder@3.32.0",
-		"@tiptap/extension-image": "https://esm.sh/@tiptap/extension-image@3.32.0",
-		"@tiptap/extension-table": "https://esm.sh/@tiptap/extension-table@3.32.0",
-		"@tiptap/extension-table-row": "https://esm.sh/@tiptap/extension-table-row@3.32.0",
-		"@tiptap/extension-table-cell": "https://esm.sh/@tiptap/extension-table-cell@3.32.0",
-		"@tiptap/extension-table-header": "https://esm.sh/@tiptap/extension-table-header@3.32.0",
-		"@tiptap/extension-task-list": "https://esm.sh/@tiptap/extension-task-list@3.32.0",
-		"@tiptap/extension-task-item": "https://esm.sh/@tiptap/extension-task-item@3.32.0",
-		"@tiptap/extension-bullet-list": "https://esm.sh/@tiptap/extension-bullet-list@3.32.0",
-		"@tiptap/extension-list-item": "https://esm.sh/@tiptap/extension-list-item@3.32.0",
-		"@tiptap/extension-hard-break": "https://esm.sh/@tiptap/extension-hard-break@3.32.0",
-		"@tiptap/extension-heading": "https://esm.sh/@tiptap/extension-heading@3.32.0",
-		"@tiptap/extension-ordered-list": "https://esm.sh/@tiptap/extension-ordered-list@3.32.0",
-		"@markup-carve/carve-grammars/tiptap": "https://esm.sh/gh/markup-carve/carve-grammars@3121599/tiptap/index.js?external=@tiptap/core,@tiptap/starter-kit,@tiptap/extension-code,@tiptap/extension-code-block,@tiptap/extension-highlight,@tiptap/extension-subscript,@tiptap/extension-superscript,@tiptap/extension-underline,@tiptap/extension-link,@tiptap/extension-image,@tiptap/extension-table,@tiptap/extension-table-row,@tiptap/extension-table-cell,@tiptap/extension-table-header,@tiptap/extension-task-list,@tiptap/extension-task-item,@tiptap/extension-bullet-list,@tiptap/extension-list-item,@tiptap/extension-ordered-list"
-	}
-}
-</script>
+<?= $this->Html->script('Sandbox.carve-wysiwyg.min.js', ['timestamp' => 'force']) ?>
 
 <script type="module">
-import { Editor } from '@tiptap/core';
-import Placeholder from '@tiptap/extension-placeholder';
 // CarveKit bundles StarterKit + the Carve nodes and marks; the kit loads Carve into
 // the editor and writes it back with the engine passed in (window.CarveJS).
-import { CarveKit, carveToProseMirror, serializeToCarve } from '@markup-carve/carve-grammars/tiptap';
+const { Editor, Placeholder, CarveKit, carveToProseMirror, proseMirrorToTree, serializeToCarve } = window.CarveWysiwyg;
 
 const engine = window.CarveJS;
 
@@ -374,7 +345,28 @@ const editor = new Editor({
 window.tiptapEditor = editor;
 
 function serializeEditor() {
-	return serializeToCarve(editor.getJSON(), loadedSource === null ? { engine } : { engine, source: loadedSource });
+	const json = editor.getJSON();
+	try {
+		const carve = serializeToCarve(json, loadedSource === null ? { engine } : { engine, source: loadedSource });
+		setWriteNotice([]);
+
+		return carve;
+	} catch (error) {
+		if (!(error instanceof engine.CarveWriteError)) throw error;
+		// The document holds something Carve cannot spell: write the closest source and say what changed.
+		setWriteNotice(error.diagnostics);
+
+		return engine.writeWithDiagnostics(proseMirrorToTree(json)).source;
+	}
+}
+
+function setWriteNotice(diagnostics) {
+	const notice = document.getElementById('output-notice');
+	notice.classList.toggle('d-none', diagnostics.length === 0);
+	notice.textContent = diagnostics.length === 0
+		? ''
+		: 'Carve has no exact spelling for this document, so the source below differs from the editor: '
+			+ [...new Set(diagnostics.map((diagnostic) => diagnostic.message))].join('; ');
 }
 
 function scheduleConvert() {

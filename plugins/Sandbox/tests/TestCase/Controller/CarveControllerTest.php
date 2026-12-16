@@ -1252,6 +1252,8 @@ class CarveControllerTest extends TestCase {
 		$this->assertNoRedirect();
 		$this->assertResponseContains('Export PDF');
 		$this->assertResponseContains('serializeToCarve');
+		$this->assertResponseContains('js/carve-wysiwyg.min.js');
+		$this->assertResponseNotContains('esm.sh');
 	}
 
 	/**
