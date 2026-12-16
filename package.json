@@ -9,7 +9,7 @@
 		"@fortawesome/fontawesome-free": "^6.7.2",
 		"@markup-carve/carve": "^0.2.1",
 		"@markup-carve/carve-css": "^0.2.1",
-		"@markup-carve/carve-grammars": "github:markup-carve/carve-grammars#3aa2f2de297886ed5f9899a20fc62c2b2d2977f8",
+		"@markup-carve/carve-grammars": "github:markup-carve/carve-grammars#317a26b671b17a4e2e1e77c1422319ed98bb4cb4",
 		"@popperjs/core": "^2.9.2",
 		"@tiptap/core": "^3.35.1",
 		"@tiptap/extension-bullet-list": "^3.35.1",
