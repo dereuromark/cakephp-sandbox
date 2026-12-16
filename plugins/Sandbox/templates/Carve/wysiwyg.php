@@ -313,7 +313,7 @@ let loadedSource = initialSource;
 let currentTab = 'carve';
 let timer;
 let requestSeq = 0;
-let lastResult = { carve: '', html: '' };
+let lastResult = { carve: '', diagnostics: [], html: '' };
 // Preview renderer: 'php' renders via the server convert endpoint (canonical
 // carve-php output, HTMLPurifier-sanitized); 'js' renders in the browser with
 // carve-js (the reference TypeScript implementation) - instant, no round-trip.
@@ -345,22 +345,21 @@ const editor = new Editor({
 window.tiptapEditor = editor;
 
 function serializeEditor() {
-	const json = editor.getJSON();
-	try {
-		const carve = serializeToCarve(json, loadedSource === null ? { engine } : { engine, source: loadedSource });
-		setWriteNotice([]);
+	return serializeToCarve(editor.getJSON(), loadedSource === null ? { engine } : { engine, source: loadedSource });
+}
 
-		return carve;
+// For the output tabs: the closest source when Carve cannot spell the document, with what changed.
+function serializeForOutput() {
+	try {
+		return { carve: serializeEditor(), diagnostics: [] };
 	} catch (error) {
 		if (!(error instanceof engine.CarveWriteError)) throw error;
-		// The document holds something Carve cannot spell: write the closest source and say what changed.
-		setWriteNotice(error.diagnostics);
 
-		return engine.writeWithDiagnostics(proseMirrorToTree(json)).source;
+		return { carve: engine.writeWithDiagnostics(proseMirrorToTree(editor.getJSON())).source, diagnostics: error.diagnostics };
 	}
 }
 
-function setWriteNotice(diagnostics) {
+function renderWriteNotice(diagnostics) {
 	const notice = document.getElementById('output-notice');
 	notice.classList.toggle('d-none', diagnostics.length === 0);
 	notice.textContent = diagnostics.length === 0
@@ -379,10 +378,11 @@ async function convert() {
 	// Guard against out-of-order responses: only the latest request may update output.
 	const seq = ++requestSeq;
 	let carve;
+	let diagnostics;
 	try {
-		carve = serializeEditor();
+		({ carve, diagnostics } = serializeForOutput());
 	} catch (e) {
-		lastResult = { carve: '', html: '<div class="alert alert-danger">Carve export failed: ' + escapeHtml(e.message) + '</div>' };
+		lastResult = { carve: '', diagnostics: [], html: '<div class="alert alert-danger">Carve export failed: ' + escapeHtml(e.message) + '</div>' };
 		renderOutput();
 		return;
 	}
@@ -391,9 +391,9 @@ async function convert() {
 		// the server path there is no HTMLPurifier pass, so raw HTML blocks
 		// render verbatim (self-inflicted only - this is a playground).
 		try {
-			lastResult = { carve, html: engine.render(carve, { sourceLines: true }) };
+			lastResult = { carve, diagnostics, html: engine.render(carve, { sourceLines: true }) };
 		} catch (e) {
-			lastResult = { carve, html: '<div class="alert alert-danger">carve-js failed: ' + escapeHtml(e.message) + '</div>' };
+			lastResult = { carve, diagnostics, html: '<div class="alert alert-danger">carve-js failed: ' + escapeHtml(e.message) + '</div>' };
 		}
 		renderOutput();
 
@@ -412,20 +412,21 @@ async function convert() {
 			return;
 		}
 		if (result.error) {
-			lastResult = { carve, html: '<div class="alert alert-danger">' + escapeHtml(result.error) + '</div>' };
+			lastResult = { carve, diagnostics, html: '<div class="alert alert-danger">' + escapeHtml(result.error) + '</div>' };
 		} else {
-			lastResult = { carve, html: result.html || '' };
+			lastResult = { carve, diagnostics, html: result.html || '' };
 		}
 	} catch (e) {
 		if (seq !== requestSeq) {
 			return;
 		}
-		lastResult = { carve, html: '<div class="alert alert-danger">Request failed: ' + escapeHtml(e.message) + '</div>' };
+		lastResult = { carve, diagnostics, html: '<div class="alert alert-danger">Request failed: ' + escapeHtml(e.message) + '</div>' };
 	}
 	renderOutput();
 }
 
 function renderOutput() {
+	renderWriteNotice(lastResult.diagnostics);
 	const carveEl = document.getElementById('output-carve');
 	const htmlEl = document.getElementById('output-html');
 	// One span per line so cursor-follow can highlight a line range.
