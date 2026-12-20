@@ -81,4 +81,51 @@ class CarveSanitizerTest extends TestCase {
 		$this->assertStringNotContainsString('data-extra', $html);
 	}
 
+	/**
+	 * Engine-emitted pairs from the carve corpus: the `{:de}` language sugar on
+	 * every block and inline host (its `{:}` reset included), and the revision `datetime` on ins/del.
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function engineAttributeProvider(): array {
+		return [
+			'admonition' => ["{:de}\n::: note\nn\n:::", '<aside class="admonition note" lang="de"'],
+			'div' => ["{:de}\n::: x\na\n:::", '<div class="x" lang="de"'],
+			'section heading' => ["{:de}\n# H", '<h1 lang="de"'],
+			'language reset' => ["{:de}\n::: note\n*Name*{:}\n:::", '<strong lang="">Name</strong>'],
+			'long primary subtag' => ['[a]{:abcdefgh}', '<span lang="abcdefgh">a</span>'],
+			'semantic reset' => ["{:de}\n::: note\n[Name]{samp :} [x]{var :} [now]{time=2026-01-01 :}\n:::", '<samp lang="">Name</samp> <var lang="">x</var> <time datetime="2026-01-01" lang="">now</time>'],
+			'quotation' => ["{:de}\n::: note\n[Hello]{q :en}\n:::", '<q lang="en">Hello</q>'],
+			'span reset' => ["{:de}\n> Der Titel ist [unbekannt]{:}.", '<span lang="">unbekannt</span>'],
+			'heading' => ["{:de}\n## H\n", '<h2 lang="de"'],
+			'list' => ["{:de}\n- a", '<ul lang="de"'],
+			'ordered list' => ["{:de}\n1. a", '<ol lang="de"'],
+			'table' => ["{:de}\n|= a |\n| b |", '<table lang="de"'],
+			'code block' => ["{:de}\n```\nx\n```", '<pre lang="de"'],
+			'figure' => ["{:de}\n```php\nx\n```\n^ cap", '<figure lang="de"'],
+			'rule' => ["{:de}\n***", '<hr lang="de"'],
+			'link' => ['[a](https://example.org){:de}', 'lang="de"'],
+			'strong' => ['*a*{:de}', '<strong lang="de">'],
+			'code' => ['`c`{:de}', '<code lang="de">'],
+			'del' => ['{-10-}{datetime=2026-11-20T10:00Z}', '<del datetime="2026-11-20T10:00Z">'],
+			'ins' => ['{+12+}{author=Ann datetime=2026-11-20T10:00Z}', 'datetime="2026-11-20T10:00Z"'],
+		];
+	}
+
+	/**
+	 * @param string $source
+	 * @param string $expected
+	 *
+	 * @return void
+	 */
+	#[DataProvider('engineAttributeProvider')]
+	public function testEngineAttributesSurviveSanitizing(string $source, string $expected): void {
+		$this->post(['plugin' => 'Sandbox', 'controller' => 'Carve', 'action' => 'convert'], [
+			'carve' => $source,
+		]);
+		$this->assertResponseCode(200);
+		$html = json_decode((string)$this->_response->getBody(), true)['html'];
+		$this->assertStringContainsString($expected, $html);
+	}
+
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "806533e5e9b3594f6c42fecfce797af2",
+    "content-hash": "f30d1413ccb09761635f4ca501404185",
     "packages": [
         {
             "name": "brick/math",
@@ -5942,21 +5942,21 @@
         },
         {
             "name": "markup-carve/cakephp-carve",
-            "version": "0.2.1",
+            "version": "0.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/markup-carve/cakephp-carve.git",
-                "reference": "98e786d6e484a4395f4a35b5e95b583f4d23d705"
+                "reference": "53f4d6511113aa0f65e0c40ad51bd45a26e19fdc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/markup-carve/cakephp-carve/zipball/98e786d6e484a4395f4a35b5e95b583f4d23d705",
-                "reference": "98e786d6e484a4395f4a35b5e95b583f4d23d705",
+                "url": "https://api.github.com/repos/markup-carve/cakephp-carve/zipball/53f4d6511113aa0f65e0c40ad51bd45a26e19fdc",
+                "reference": "53f4d6511113aa0f65e0c40ad51bd45a26e19fdc",
                 "shasum": ""
             },
             "require": {
                 "cakephp/cakephp": "^5.2",
-                "markup-carve/carve-php": "^0.2.1",
+                "markup-carve/carve-php": "^0.2.3",
                 "php": "^8.2"
             },
             "require-dev": {
@@ -6008,21 +6008,21 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-12T13:57:20+00:00",
-            "published-time": "2026-12-12T14:18:06+00:00"
+            "time": "2026-12-19T12:12:37+00:00",
+            "published-time": "2026-12-19T13:03:10+00:00"
         },
         {
             "name": "markup-carve/carve-php",
-            "version": "0.2.2",
+            "version": "0.2.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/markup-carve/carve-php.git",
-                "reference": "2681e249d14437d753fa33c8bdca4b7226da82f6"
+                "reference": "0a12ea0b7fbadbd27851ca84cc94e2faf0cbf1c1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/markup-carve/carve-php/zipball/2681e249d14437d753fa33c8bdca4b7226da82f6",
-                "reference": "2681e249d14437d753fa33c8bdca4b7226da82f6",
+                "url": "https://api.github.com/repos/markup-carve/carve-php/zipball/0a12ea0b7fbadbd27851ca84cc94e2faf0cbf1c1",
+                "reference": "0a12ea0b7fbadbd27851ca84cc94e2faf0cbf1c1",
                 "shasum": ""
             },
             "require": {
@@ -6082,7 +6082,7 @@
             ],
             "support": {
                 "issues": "https://github.com/markup-carve/carve-php/issues",
-                "source": "https://github.com/markup-carve/carve-php/tree/0.2.2"
+                "source": "https://github.com/markup-carve/carve-php/tree/0.2.3"
             },
             "funding": [
                 {
@@ -6090,8 +6090,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T00:25:59+00:00",
-            "published-time": "2026-12-15T01:03:04+00:00"
+            "time": "2026-12-19T02:27:04+00:00",
+            "published-time": "2026-12-19T03:58:33+00:00"
         },
         {
             "name": "markup-carve/carve-php-chat",
@@ -12461,7 +12461,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-03T12:14:22+00:00"
+            "time": "2026-11-03T12:14:22+00:00",
+            "published-time": "2026-11-03T12:14:36+00:00"
         },
         {
             "name": "phpstan/phpstan-strict-rules",

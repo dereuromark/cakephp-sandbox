@@ -2667,8 +2667,9 @@ CARVE,
 		$config = HTMLPurifier_Config::createDefault();
 		$config->set('Cache.DefinitionImpl', null);
 		$config->set('HTML.DefinitionID', 'carve-sandbox');
-		$config->set('HTML.DefinitionRev', 20);
-		$config->set('HTML.Allowed', 'p[class|id|lang|style|data-source-line],br[class|id],strong[class|id|title],em[class|id],u[class|id],s[class|id],del[data-author|class|id],ins[data-author|class|id],mark[class|id],sub[class|id],sup[class|id|data-carve-footnote-label],b[data-callout|class|id],a[data-wikilink|data-cite-key|href|title|class|id|target|rel|data-username|aria-label|role|download],img[src|alt|title|lang|loading|decoding|class|id|data-source-line],ul[class|id|data-source-line],ol[start|type|class|id|data-source-line|reversed|data-delim],li[class|id|style|value|title|data-source-line|data-task-state],dl[class|id|data-source-line],dt[class|id|data-source-line],dd[class|id|data-source-line],blockquote[class|id|lang|data-source-line],pre[role|aria-label|class|id|title|data-source-line],code[class|id],aside[class|id|title|role|aria-label|aria-labelledby|data-source-line],h1[class|id|title|data-source-line],h2[class|id|title|data-source-line],h3[class|id|title|data-source-line],h4[class|id|title|data-source-line],h5[class|id|title|data-source-line],h6[class|id|title|data-source-line],table[class|id|data-source-line],caption[class|id],thead[data-source-line|class|id],tbody[data-source-line|class|id],tfoot[data-source-line|class|id],colgroup[class|id],col[span|style|class|id],tr[data-source-line|class|id],th[align|colspan|rowspan|scope|style|class|id],td[align|colspan|rowspan|scope|style|class|id],hr[class|id|data-source-line],div[aria-label|class|id|style|role|aria-labelledby|hidden|data-source-line],span[data-author|data-datetime|data-cite-mode|class|id|style|lang|title|role|aria-label],section[class|id|role|aria-label|aria-labelledby|data-source-line],nav[class|id|data-source-line],input[type|name|id|checked|disabled|class|aria-label],label[for|class|id],button[type|role|id|class|tabindex|aria-selected|aria-controls],details[class|id|open|data-source-line],summary[class|id],figure[class|id|data-source-line],figcaption[class|id],kbd[class|id],dfn[class|id],samp[class|id],var[class|id],cite[class|id],abbr[title|class|id],time[datetime|class|id]');
+		$config->set('HTML.DefinitionRev', 21);
+		$allowed = 'p[class|id|lang|style|data-source-line],br[class|id],strong[class|id|title|lang],em[class|id|lang],u[class|id|lang],s[class|id|lang],del[data-author|class|id|lang|datetime],ins[data-author|class|id|lang|datetime],mark[class|id|lang],sub[class|id|lang],sup[class|id|data-carve-footnote-label|lang],b[data-callout|class|id|lang],a[data-wikilink|data-cite-key|href|title|class|id|target|rel|data-username|aria-label|role|download|lang],img[src|alt|title|lang|loading|decoding|class|id|data-source-line],ul[class|id|data-source-line|lang],ol[start|type|class|id|data-source-line|reversed|data-delim|lang],li[class|id|style|value|title|data-source-line|data-task-state|lang],dl[class|id|data-source-line|lang],dt[class|id|data-source-line|lang],dd[class|id|data-source-line|lang],blockquote[class|id|lang|data-source-line],pre[role|aria-label|class|id|title|data-source-line|lang],code[class|id|lang],aside[class|id|title|role|aria-label|aria-labelledby|data-source-line|lang],h1[class|id|title|data-source-line|lang],h2[class|id|title|data-source-line|lang],h3[class|id|title|data-source-line|lang],h4[class|id|title|data-source-line|lang],h5[class|id|title|data-source-line|lang],h6[class|id|title|data-source-line|lang],table[class|id|data-source-line|lang],caption[class|id|lang],thead[data-source-line|class|id|lang],tbody[data-source-line|class|id|lang],tfoot[data-source-line|class|id|lang],colgroup[class|id],col[span|style|class|id],tr[data-source-line|class|id|lang],th[align|colspan|rowspan|scope|style|class|id|lang],td[align|colspan|rowspan|scope|style|class|id|lang],hr[class|id|data-source-line|lang],div[aria-label|class|id|style|role|aria-labelledby|hidden|data-source-line|lang],span[data-author|data-datetime|data-cite-mode|class|id|style|lang|title|role|aria-label],section[class|id|role|aria-label|aria-labelledby|data-source-line|lang],nav[class|id|data-source-line|lang],input[type|name|id|checked|disabled|class|aria-label],label[for|class|id],button[type|role|id|class|tabindex|aria-selected|aria-controls],details[class|id|open|data-source-line|lang],summary[class|id|lang],figure[class|id|data-source-line|lang],figcaption[class|id|lang],kbd[class|id|lang],dfn[class|id|lang],samp[class|id|lang],var[class|id|lang],cite[class|id|lang],abbr[title|class|id|lang],time[datetime|class|id|lang],q[class|id|lang]';
+		$config->set('HTML.Allowed', $allowed);
 		// background-color is needed for the ColorSwatch extension's chip; the
 		// value is validated as a CSS color by HTMLPurifier, so it cannot inject.
 		// background + color additionally cover the {contrast} label variant
@@ -2768,6 +2769,10 @@ CARVE,
 				$def->addAttribute($revision, 'data-author', 'Text');
 			}
 			$def->addAttribute('span', 'data-datetime', 'Text');
+			// HTMLPurifier's Edit module leaves ins/del datetime unimplemented.
+			foreach (['ins', 'del'] as $revision) {
+				$def->addAttribute($revision, 'datetime', 'Text');
+			}
 			$def->addAttribute('span', 'data-cite-mode', 'Enum#integral');
 			foreach (['a', 'pre', 'span', 'aside', 'section', 'div'] as $element) {
 				$def->addAttribute($element, 'aria-label', 'Text');
@@ -2792,6 +2797,27 @@ CARVE,
 			$def->addAttribute('li', 'value', 'Number');
 			// CodeCallouts: in-code <n> bubbles render as <b class="callout">N</b>.
 			$def->addAttribute('b', 'data-callout', 'Text');
+			// `{:}` renders lang="" to reset an inherited language, and the engine
+			// accepts BCP 47 primary subtags of up to 8 letters; HTMLPurifier's
+			// LanguageCode drops both, so an inherited language would leak through.
+			// Registered last: a later addElement() would replace the validator.
+			$lang = new class extends HTMLPurifier_AttrDef {
+				/**
+				 * @param string $string
+				 * @param \HTMLPurifier_Config $config
+				 * @param \HTMLPurifier_Context $context
+				 * @return string|bool
+				 */
+				public function validate($string, $config, $context): string|bool {
+					$string = trim($string);
+
+					return $string === '' || preg_match('/^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/', $string) === 1 ? $string : false;
+				}
+			};
+			preg_match_all('/(\w+)\[[^\]]*\blang\b/', $allowed, $langHosts);
+			foreach ($langHosts[1] as $element) {
+				$def->addAttribute($element, 'lang', $lang);
+			}
 		}
 
 		$purifier = new HTMLPurifier($config);
