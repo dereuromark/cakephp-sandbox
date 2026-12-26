@@ -81,7 +81,7 @@ Using [Devilbox](https://github.com/cytopia/devilbox) should also  be working on
 
 Just follow the [docs](https://github.com/cytopia/devilbox?tab=readme-ov-file#-quickstart) there.
 Make sure:
-- PHP 8.4+
+- PHP 8.5+
 
 You need will also have to adjust the `.env` file a bit:
 

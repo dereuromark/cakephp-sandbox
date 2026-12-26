@@ -17,7 +17,7 @@
 	],
 	"license": "MIT",
 	"require": {
-		"php": ">=8.4",
+		"php": ">=8.5",
 		"cakephp/plugin-installer": "^2.0.1",
 		"cakephp/cakephp": "5.x-dev as 5.4.0",
 		"cakephp/bake": "^3.0.2",
@@ -185,7 +185,7 @@
 		"preferred-install": "dist",
 		"process-timeout": 900,
 		"platform": {
-			"php": "8.4.1"
+			"php": "8.5.0"
 		},
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true,
