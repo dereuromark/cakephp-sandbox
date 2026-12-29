@@ -27,6 +27,6 @@
 
 	<p>In the background the following cronjob is configured via crontab:</p>
 	<pre>*/1 * * * * cd /var/www/sandbox && bin/cake queue run -q</pre>
-	<p>This starts a new worker of max 2 minutes every minute, creating a total availability of 2 workers in average.</p>
+	<p>This starts a new worker of max 90 seconds every minute, creating a total availability of 1.5 workers on average.</p>
 
 </div>
