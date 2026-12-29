@@ -2,6 +2,7 @@
 
 namespace App\Test\TestCase\Controller;
 
+use Cake\Core\Configure;
 use Cake\ORM\TableRegistry;
 use Shim\TestSuite\IntegrationTestCase;
 
@@ -26,6 +27,9 @@ class AccountControllerTest extends IntegrationTestCase {
 	 */
 	public function setUp(): void {
 		parent::setUp();
+
+		// Registration and password change are disabled in live mode.
+		Configure::write('debug', true);
 	}
 
 	/**

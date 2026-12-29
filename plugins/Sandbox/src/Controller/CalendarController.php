@@ -98,7 +98,7 @@ class CalendarController extends SandboxAppController {
 				'beginning' => new FrozenTime($time),
 			]);
 			if (!$this->Events->save($event)) {
-				throw new InternalErrorException('Cannot save Event - ' . print_r($event->getErrors()));
+				throw new InternalErrorException('Cannot save Event - ' . print_r($event->getErrors(), true));
 			}
 		}
 	}

@@ -48,10 +48,6 @@ class ValidationService {
 		}
 
 		preg_match_all('/public static function (\w+)\(/', $content, $matches);
-		if (!$matches) {
-			return [];
-		}
-
 		$methods = $matches[1];
 		sort($methods);
 

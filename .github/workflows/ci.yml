@@ -11,11 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.1', '8.2']
+        php-version: ['8.5']
         db-type: [sqlite, mysql, pgsql]
-        include:
-          - php-version: '8.1'
-            db-type: 'sqlite'
 
     services:
       postgres:
@@ -26,7 +23,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
 
     - name: Setup Service
       if: matrix.db-type == 'mysql'
@@ -46,7 +43,7 @@ jobs:
       run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
     - name: Cache dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v5
       with:
         path: ${{ steps.composercache.outputs.dir }}
         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
@@ -55,22 +52,23 @@ jobs:
     - name: Prepare config
       run: cp config/app.php config/app_local.php
 
+    # CakePHP 4.6 dependencies declare PHP 8.3 as the limit, but the site runs on 8.5.
     - name: Composer install
-      run: composer install --no-progress --prefer-dist --optimize-autoloader
+      run: composer install --no-progress --prefer-dist --optimize-autoloader --ignore-platform-req=php
 
     - name: Run PHPUnit
       run: |
         if [[ ${{ matrix.db-type }} == 'sqlite' ]]; then export DB_URL='sqlite:///:memory:'; fi
         if [[ ${{ matrix.db-type }} == 'mysql' ]]; then export DB_URL='mysql://root:root@127.0.0.1/cakephp'; fi
         if [[ ${{ matrix.db-type }} == 'pgsql' ]]; then export DB_URL='postgres://postgres:postgres@127.0.0.1/postgres'; fi
-        if [[ ${{ matrix.php-version }} == '8.1' && ${{ matrix.db-type }} == 'mysql' ]]; then
+        if [[ ${{ matrix.php-version }} == '8.5' && ${{ matrix.db-type }} == 'mysql' ]]; then
           vendor/bin/phpunit --coverage-clover=coverage.xml --coverage-text
         else
           vendor/bin/phpunit
         fi
 
     - name: Code Coverage Report
-      if: success() && matrix.php-version == '8.1' && matrix.db-type == 'mysql'
+      if: success() && matrix.php-version == '8.5' && matrix.db-type == 'mysql'
       uses: codecov/codecov-action@v1
 
   validation:
@@ -78,12 +76,12 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
-        php-version: '8.1'
+        php-version: '8.5'
         extensions: mbstring, intl
         coverage: none
 
@@ -92,7 +90,7 @@ jobs:
       run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
     - name: Cache dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v5
       with:
         path: ${{ steps.composercache.outputs.dir }}
         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
@@ -101,8 +99,9 @@ jobs:
     - name: Prepare config
       run: cp config/app.php config/app_local.php
 
+    # CakePHP 4.6 dependencies declare PHP 8.3 as the limit, but the site runs on 8.5.
     - name: Composer install
-      run: composer install --no-progress --prefer-dist --optimize-autoloader
+      run: composer install --no-progress --prefer-dist --optimize-autoloader --ignore-platform-req=php
 
     - name: DTO check
       run: bin/cake dto generate -p Sandbox -v -d

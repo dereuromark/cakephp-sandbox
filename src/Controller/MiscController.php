@@ -74,7 +74,7 @@ class MiscController extends AppController {
 
 				break;
 			case '5':
-				$pieces = explode(NL, $text) ?: [];
+				$pieces = explode(NL, $text);
 				foreach ($pieces as $key => $val) {
 					$pieces[$key] = TB . $val;
 				}
@@ -82,7 +82,7 @@ class MiscController extends AppController {
 
 				break;
 			case '6':
-				$pieces = explode(NL, $text) ?: [];
+				$pieces = explode(NL, $text);
 				foreach ($pieces as $key => $val) {
 					$pieces[$key] = mb_substr($val, 0, 1) === TB ? mb_substr($val, 1) : $val;
 				}

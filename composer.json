@@ -28,7 +28,7 @@
 		"dereuromark/cakephp-tools": "dev-cake4 as 2.0.0",
 		"dereuromark/cakephp-setup": "dev-cake4",
 		"dereuromark/cakephp-markup": "dev-cake4",
-		"dereuromark/cakephp-captcha": "dev-cake4",
+		"dereuromark/cakephp-captcha": "dev-cake4#b73ddbe6e4a8a77f9cf86aa6a3a3eb2b41244cb4",
 		"cakephp/migrations": "^3.7.0",
 		"markstory/asset_compress": "^4.0.0",
 		"natxet/cssmin": "dev-master",
@@ -77,7 +77,8 @@
 		"dereuromark/cakephp-test-helper": "dev-cake4",
 		"psy/psysh": "@stable",
 		"phpunit/phpunit": "^9.5",
-		"cakedc/cakephp-phpstan": "^2.0.0"
+		"cakedc/cakephp-phpstan": "^2.0.0",
+		"fig-r/psr2r-sniffer": "~2.1.2"
 	},
 	"autoload": {
 		"psr-4": {

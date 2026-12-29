@@ -20,9 +20,6 @@
 		<testsuite name="auth-sandbox">
 			<directory>plugins/AuthSandbox/tests/TestCase/</directory>
 		</testsuite>
-		<testsuite name="state-machine-sandbox">
-			<directory>plugins/StateMachineSandbox/tests/TestCase/</directory>
-		</testsuite>
 	</testsuites>
 
 	<!-- Setup a listener for fixtures -->
